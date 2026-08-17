@@ -228,3 +228,8 @@
 
 ## Phase 10 prior-behavior regression refinement
 - [x] Add explicit Phase 8/9 regression cases for the new Explorer context/reset flow and rerun the full suite
+
+## Approved Phase 10 validation handoff
+- [x] Verify available E2E, isolated-database, security-scan, dependency, and soak wrappers and record exact pass/fail-closed/blocked statuses
+- [x] Reconcile the Phase 10 readiness artifacts with the approved validation attempt
+- [x] Save the approved validation handoff checkpoint
