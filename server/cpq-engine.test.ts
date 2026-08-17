@@ -71,6 +71,10 @@ describe("controls, risk, pilot, and business case", () => {
     expect(evidence.every((item) => item.sourceDataVersion === "synthetic-generator-v1")).toBe(true);
     expect(evidence.every((item) => item.evaluatedBy === "deterministic-control-engine")).toBe(true);
     expect(evidence.every((item) => item.why.length > 0 && item.recommendation.length > 0)).toBe(true);
+    expect(evidence.every((item) => ["TRIGGERED", "NOT_TRIGGERED"].includes(item.decision))).toBe(true);
+    expect(evidence.every((item) => item.threshold === null || typeof item.threshold === "number")).toBe(true);
+    expect(evidence.every((item) => item.observedValue === null || typeof item.observedValue === "number")).toBe(true);
+    expect(evidence.some((item) => item.controlId === "PRC-002" && item.threshold === 12 && item.observedValue !== null)).toBe(true);
   });
 
   it("does not emit a finding for a disabled catalog rule", () => {

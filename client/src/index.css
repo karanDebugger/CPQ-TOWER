@@ -147,3 +147,10 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
 .assistant-evidence-row span, .assistant-evidence small { color: var(--muted-foreground); font-size: .72rem; line-height: 1.35; }
 .assistant-error { display: flex; align-items: center; gap: .5rem; margin-top: .85rem; padding: .7rem .85rem; border: 1px solid rgba(223,91,91,.28); border-radius: 10px; background: rgba(255,245,245,.9); color: #a13f3f; font-size: .78rem; }
 @media (max-width: 640px) { .assistant-evidence-row { align-items: flex-start; flex-direction: column; } .assistant-error { align-items: flex-start; flex-wrap: wrap; } }
+
+/* Quote-level versioned control evidence */
+.drawer-evidence-list { display: grid; gap: 8px; margin-top: 12px; }
+.drawer-evidence { display: grid; gap: 5px; padding: 10px; border: 1px solid #e7edf2; border-radius: 8px; background: #fbfcfd; }
+.drawer-evidence > span, .drawer-evidence > small, .drawer-evidence > em { color: #748397; font-size: 9px; line-height: 1.45; font-style: normal; }
+.drawer-evidence > span { color: #377ea9; font-family: 'Space Grotesk'; }
+.drawer-evidence > em { color: #526a77; }

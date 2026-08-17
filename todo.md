@@ -283,3 +283,10 @@
 - [x] Add regression coverage for evidence presentation and synthetic/NO-GO labeling
 - [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
 - [x] Update readiness artifacts and save the implementation checkpoint
+
+## Next implementation brief after AI evidence presentation
+- [x] Inspect current AI, Configure, control, and quote evidence seams for the next local capability
+- [x] Define and document a narrow, behavior-bearing implementation scope
+- [x] Implement the capability and focused regression coverage without weakening existing boundaries
+- [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
+- [x] Update readiness artifacts and save the next implementation checkpoint

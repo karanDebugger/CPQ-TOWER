@@ -185,6 +185,9 @@ export type ControlEvaluationEvidence = {
   severity: string;
   action: string;
   recommendation: string;
+  threshold: number | null;
+  observedValue: number | null;
+  decision: "TRIGGERED" | "NOT_TRIGGERED";
 };
 
 /**
@@ -210,6 +213,9 @@ export function getControlEvaluationEvidence(row: SyntheticQuote, evaluatedAt = 
       severity: triggered ? finding.severity : rule.severity,
       action: triggered ? finding.action : "No action",
       recommendation: triggered ? finding.recommendation : "No intervention indicated by this rule.",
+      threshold: rule.threshold,
+      observedValue: rule.id === "PRC-002" ? row.discountPercentage : rule.id === "APR-001" ? row.approvalAgeHours : null,
+      decision: triggered ? "TRIGGERED" : "NOT_TRIGGERED",
     };
   });
 }
