@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
-import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControls, getGroundedContext, getIntelligence, getKpis, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes } from "./cpq-engine";
+import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, simulateScenario } from "./cpq-engine";
 import { invokeLLM } from "./_core/llm";
 import { PILOT_SCOPE, RULE_DEFINITIONS } from "@shared/cpq";
 import { z } from "zod";
@@ -33,7 +33,10 @@ export const appRouter = router({
       rules: RULE_DEFINITIONS,
       intelligence: getIntelligence(scopeQuotes),
       riskDistribution: ["LOW", "MEDIUM", "HIGH"].map((level) => ({ level, count: scopeQuotes.filter((row) => getRisk(row, scopeQuotes).level === level).length })),
-      recentExceptions: scopeQuotes.filter((row) => row.exceptionFlag).slice(0, 12).map((row) => ({ ...row, exceptionAgeHours: row.approvalRequired ? row.approvalAgeHours : Math.max(0, Math.round((Date.now() - new Date(row.createdAt).getTime()) / 3600000)), owner: row.approvalRequired ? "Commercial approval queue" : "CPQ operations queue", status: row.approvalStatus === "Pending" ? "Open" : row.compatibilityStatus === "Incompatible" ? "Blocked" : "Under Review", risk: getRisk(row, scopeQuotes), controls: getControls(row) })),
+      recentExceptions: scopeQuotes.filter((row) => row.exceptionFlag).slice(0, 12).map((row) => ({ ...row, exceptionAgeHours: row.approvalRequired ? row.approvalAgeHours : Math.max(0, Math.round((Date.now() - new Date(row.createdAt).getTime()) / 3600000)), owner: row.approvalRequired ? "Commercial approval queue" : "CPQ operations queue", status: row.approvalStatus === "Pending" ? "Open" : row.compatibilityStatus === "Incompatible" ? "Blocked" : "Under Review", priority: getExceptionPriority(row, scopeQuotes), risk: getRisk(row, scopeQuotes), controls: getControls(row) })),
+      managementBrief: getManagementBrief(scopeQuotes),
+      controlEffectiveness: getControlEffectiveness(scopeQuotes),
+      lineage: getLineage(),
     })),
     quotes: publicProcedure.input(z.object({ search: z.string().optional(), dateFrom: z.string().optional(), dateTo: z.string().optional(), productFamily: z.string().optional(), channel: z.string().optional(), region: z.string().optional(), quoteType: z.string().optional(), quoteStatus: z.string().optional(), configurationStatus: z.string().optional(), risk: z.string().optional(), exceptionType: z.string().optional(), approvalStatus: z.string().optional(), orderStatus: z.string().optional(), limit: z.number().min(10).max(100).default(50) }).optional()).query(({ input }) => {
       const filtered = quotes.filter((row) => {
@@ -48,6 +51,7 @@ export const appRouter = router({
       return { ...row, risk: getRisk(row, quotes), controls: getControls(row) };
     }),
     pilot: publicProcedure.query(() => getPilot(quotes)),
+    scenario: publicProcedure.input(z.object({ discountThreshold: z.number(), approvalSlaHours: z.number(), configurationCoverage: z.number(), requiredFieldCompliance: z.number(), priceVersionEnforcement: z.number(), documentCompleteness: z.number(), controlAdoption: z.number() })).query(({ input }) => simulateScenario(scopeQuotes, input)),
     businessCase: publicProcedure.input(z.object({ annualVolume: z.number(), reworkHours: z.number(), hourlyCost: z.number(), expediteCost: z.number(), marginProtection: z.number(), implementationCost: z.number(), maintenanceCost: z.number() })).query(({ input }) => getBusinessCase(input)),
     assistant: publicProcedure.input(z.object({ question: z.string().min(1) })).mutation(async ({ input }) => {
       const fallback = () => ({ answer: getAssistantAnswer(input.question, quotes), grounded: true, fallback: true as const });

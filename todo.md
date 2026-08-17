@@ -83,3 +83,11 @@
 - [x] Audit the 10,000 synthetic-record versus 76 scoped-KPI distinction and all affected dashboard labels
 - [x] Add only necessary explanatory presentation clarification without changing calculations
 - [x] Run tests, TypeScript validation, production build, and final consistency verification
+
+## Phase 2 enhancement request
+- [x] Read and compare the latest Phase 2 reference with the current CPQ Control Tower implementation
+- [x] Prioritize the highest-value source-supported Phase 2 changes and document the rationale
+- [x] Implement only the selected Phase 2 changes without unnecessary redesign
+- [x] Add or update tests and documentation for the selected changes
+- [x] Run tests, TypeScript validation, production build, and affected-screen verification
+- [x] Save the Phase 2 checkpoint and deliver the comparison and implementation report

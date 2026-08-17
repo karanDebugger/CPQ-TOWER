@@ -70,3 +70,16 @@ describe("cpq API procedures", () => {
     expect(result.answer).toContain("synthetic");
   });
 });
+
+
+it("exposes Phase 2 decision-support evidence and a reproducible scenario", async () => {
+  const caller = appRouter.createCaller(createContext());
+  const overview = await caller.cpq.overview();
+  expect(overview.managementBrief.label).toContain("SYNTHETIC");
+  expect(overview.controlEffectiveness).toHaveLength(6);
+  expect(overview.lineage.length).toBeGreaterThan(3);
+  const inputs = { discountThreshold: 12, approvalSlaHours: 24, configurationCoverage: 0.8, requiredFieldCompliance: 0.8, priceVersionEnforcement: 0.8, documentCompleteness: 0.8, controlAdoption: 0.8 };
+  const scenario = await caller.cpq.scenario(inputs);
+  expect(scenario.label).toContain("SIMULATED");
+  expect(scenario.baseline.totalQuotes).toBeGreaterThan(0);
+});

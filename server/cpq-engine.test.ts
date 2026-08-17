@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateQuotes, evaluateControls, getBreakdowns, getBusinessCase, getControls, getGroundedContext, getIntelligence, getKpis, getPareto, getQualityReport, getRisk, getPilot, getTrends } from "./cpq-engine";
+import { generateQuotes, evaluateControls, getBreakdowns, getBusinessCase, getControlEffectiveness, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getManagementBrief, getPareto, getQualityReport, getRisk, getPilot, getTrends, simulateScenario } from "./cpq-engine";
 
 const rows = generateQuotes(10000, 42);
 
@@ -109,5 +109,46 @@ describe("controls, risk, pilot, and business case", () => {
     const businessCase = getBusinessCase({ annualVolume: 24000, reworkHours: 1.8, hourlyCost: 28, expediteCost: 42, marginProtection: 180000, implementationCost: 120000, maintenanceCost: 40000 });
     expect(businessCase.label).toContain("NOT REALIZED");
     expect(businessCase.annualizedBenefit).toBeDefined();
+  });
+});
+
+
+describe("Phase 2 decision support", () => {
+  it("returns explainable anomaly evidence from synthetic data", () => {
+    const sample = generateQuotes(500, 42);
+    const intelligence = getIntelligence(sample);
+    expect(intelligence.method).toContain("Explainable");
+    expect(intelligence.anomalies[0]).toEqual(expect.objectContaining({ quoteId: expect.any(String), baselineP90Hours: expect.any(Number), recommendedAction: expect.any(String) }));
+  });
+
+  it("prioritizes exceptions with a reproducible explainable score", () => {
+    const sample = generateQuotes(500, 42);
+    const quote = sample.find((item) => item.exceptionFlag)!;
+    const priority = getExceptionPriority(quote, sample);
+    expect(priority.priority).toMatch(/^P[0-3]$/);
+    expect(priority.reasons.length).toBeGreaterThan(2);
+    expect(priority.recommendation.length).toBeGreaterThan(10);
+  });
+
+  it("calculates control effectiveness as simulated proxies", () => {
+    const effectiveness = getControlEffectiveness(generateQuotes(500, 42));
+    expect(effectiveness).toHaveLength(6);
+    expect(effectiveness.every((item) => item.simulatedPreventedEvents >= 0 && item.note.includes("simulated"))).toBe(true);
+  });
+
+  it("generates a grounded management brief from current analytics", () => {
+    const brief = getManagementBrief(generateQuotes(500, 42));
+    expect(brief.findings.length).toBeGreaterThan(1);
+    expect(brief.label).toContain("SYNTHETIC");
+  });
+
+  it("keeps what-if scenarios reproducible and labelled", () => {
+    const sample = generateQuotes(500, 42);
+    const inputs = { discountThreshold: 12, approvalSlaHours: 24, configurationCoverage: 0.8, requiredFieldCompliance: 0.8, priceVersionEnforcement: 0.8, documentCompleteness: 0.8, controlAdoption: 0.8 };
+    const first = simulateScenario(sample, inputs);
+    const second = simulateScenario(sample, inputs);
+    expect(first).toEqual(second);
+    expect(first.label).toContain("SIMULATED");
+    expect(first.affectedVolume).toBeGreaterThan(0);
   });
 });

@@ -158,7 +158,7 @@ function evaluateRule(rule: (typeof RULE_DEFINITIONS)[number], row: SyntheticQuo
   return null;
 }
 
-export function evaluateControls(row: SyntheticQuote, rules = RULE_DEFINITIONS): ControlFinding[] {
+export function evaluateControls(row: SyntheticQuote, rules: ReadonlyArray<(typeof RULE_DEFINITIONS)[number]> = RULE_DEFINITIONS): ControlFinding[] {
   return rules.filter((rule) => rule.enabled).map((rule) => evaluateRule(rule, row)).filter((finding): finding is ControlFinding => finding !== null);
 }
 
@@ -238,7 +238,7 @@ export function getAssistantAnswer(question: string, rows: SyntheticQuote[]) {
 export function getIntelligence(rows: SyntheticQuote[]) {
   const released = validReleased(rows);
   const p90 = getCycleP90(rows);
-  const anomalies = released.filter((row) => (hoursBetween(row.requestCompleteAt, row.releasedAt) ?? 0) > p90).map((row) => ({ quoteId: row.quoteId, cycleTimeHours: round(hoursBetween(row.requestCompleteAt, row.releasedAt) ?? 0), baselineP90Hours: round(p90), signal: "Cycle-time anomaly", evidence: `Cycle time is above the synthetic P90 baseline of ${round(p90)} hours`, recommendedAction: row.approvalRequired ? "Resolve or escalate the approval exception." : row.reworkFlag ? "Inspect repeated configuration or document rework." : "Review process-delay timestamps." }));
+  const anomalies = released.filter((row) => (hoursBetween(row.requestCompleteAt, row.releasedAt) ?? 0) > p90).map((row) => { const observed = hoursBetween(row.requestCompleteAt, row.releasedAt) ?? 0; const deviation = observed - p90; const score = Math.min(100, Math.round(50 + deviation / Math.max(p90, 1) * 50)); return { quoteId: row.quoteId, cycleTimeHours: round(observed), baselineP90Hours: round(p90), observedValue: round(observed), deviationHours: round(deviation), anomalyScore: score, signal: "Cycle-time anomaly", dimensions: { productFamily: row.productFamily, channel: row.channel, region: row.region, quoteType: row.quoteType }, contributingFactors: [row.approvalRequired ? "Approval required" : null, row.reworkFlag ? "Rework history" : null, !row.documentComplete ? "Document incompleteness" : null].filter(Boolean), confidence: "High — deterministic comparison against the synthetic P90 baseline", evidence: `Observed cycle time ${round(observed)}h is ${round(deviation)}h above the synthetic P90 baseline of ${round(p90)}h`, recommendedAction: row.approvalRequired ? "Resolve or escalate the approval exception." : row.reworkFlag ? "Inspect repeated configuration or document rework." : "Review process-delay timestamps." }; });
   const segmentMap = new Map<string, { total: number; anomalies: number }>();
   released.forEach((row) => { const key = row.productFamily; const item = segmentMap.get(key) ?? { total: 0, anomalies: 0 }; item.total++; item.anomalies += (hoursBetween(row.requestCompleteAt, row.releasedAt) ?? 0) > p90 ? 1 : 0; segmentMap.set(key, item); });
   const segments = Array.from(segmentMap.entries()).map(([segment, value]) => ({ segment, anomalyRate: round(value.anomalies / Math.max(value.total, 1) * 100), sampleSize: value.total })).sort((a, b) => b.anomalyRate - a.anomalyRate);
@@ -250,4 +250,64 @@ export function getGroundedContext(question: string, rows: SyntheticQuote[]) {
   const pareto = getPareto(rows).slice(0, 5);
   const intelligence = getIntelligence(rows);
   return JSON.stringify({ question, scope: PILOT_SCOPE, kpis, topLeakageDrivers: pareto, delayIntelligence: { method: intelligence.method, baselineP90Hours: intelligence.baselineP90Hours, anomalyRate: intelligence.anomalyRate }, evidenceBoundary: "Synthetic demonstration data only; do not claim production Pentair findings or realized savings." });
+}
+
+export function getExceptionPriority(row: SyntheticQuote, rows: SyntheticQuote[]) {
+  const risk = getRisk(row, rows);
+  const controls = getControls(row);
+  const criticality = controls.some((control) => control.severity === "Critical") ? 25 : controls.length ? 12 : 0;
+  const agePoints = Math.min(20, row.approvalAgeHours / 48 * 20);
+  const exposure = Math.max(0, row.basePrice - row.quotedPrice);
+  const exposurePoints = Math.min(20, exposure / 15000 * 20);
+  const score = Math.min(100, Math.round(risk.score * 0.45 + criticality + agePoints + exposurePoints));
+  const priority = score >= 75 ? "P0" : score >= 55 ? "P1" : score >= 30 ? "P2" : "P3";
+  const recommendation = controls[0]?.recommendation ?? (row.exceptionType === "Pricing" ? "Refresh the quote against the current price book and confirm approval." : row.exceptionType === "Configuration" ? "Resolve the incompatible or incomplete configuration before release." : row.exceptionType === "Approval" ? "Escalate the approval to the responsible queue." : "Review the evidence and complete the missing process step.");
+  return { priority, score, riskScore: risk.score, severity: controls.some((control) => control.severity === "Critical") ? "Critical" : controls.length ? "Warning" : "Info", financialExposureProxy: round(exposure, 0), reasons: [`Risk contributes ${Math.round(risk.score * 0.45)} points`, `Control criticality contributes ${criticality} points`, `Approval age contributes ${round(agePoints)} points`, `Discount exposure proxy contributes ${round(exposurePoints)} points`], recommendation };
+}
+
+export function getControlEffectiveness(rows: SyntheticQuote[]) {
+  return RULE_DEFINITIONS.map((rule) => {
+    const affectedRows = rows.filter((row) => evaluateControls(row, [rule]).length > 0);
+    const exposure = affectedRows.reduce((sum, row) => sum + Math.max(0, row.basePrice - row.quotedPrice), 0);
+    const preventedRate = rule.id === "CFG-001" ? 0.75 : rule.id === "APR-001" ? 0.6 : rule.id === "PRC-001" ? 0.7 : 0.55;
+    return { controlId: rule.id, name: rule.name, category: rule.id.slice(0, 3), triggerCount: affectedRows.length, affectedQuotes: affectedRows.length, simulatedPreventedEvents: Math.round(affectedRows.length * preventedRate), financialExposureProxy: round(exposure, 0), affectedProductFamilies: Array.from(new Set(affectedRows.map((row) => row.productFamily))).slice(0, 4), status: rule.enabled ? "ACTIVE" : "DISABLED", note: "Prevented events and exposure are simulated proxies, not realized outcomes." };
+  });
+}
+
+export function getManagementBrief(rows: SyntheticQuote[]) {
+  const kpis = getKpis(rows);
+  const pareto = getPareto(rows);
+  const breakdowns = getBreakdowns(rows);
+  const prioritized = rows.filter((row) => row.exceptionFlag).map((row) => getExceptionPriority(row, rows)).sort((a, b) => b.score - a.score);
+  const topSegment = breakdowns.productFamily[0];
+  return { headline: `Synthetic exception rate is ${kpis.exceptionRate}% with ${kpis.reworkRate}% rework and ${kpis.firstTimeRight}% first-time-right.`, findings: [`${pareto[0]?.category ?? "No category"} is the largest leakage category at ${pareto[0]?.share ?? 0}% of exception records.`, `${topSegment?.label ?? "The leading product family"} has the highest synthetic exception concentration at ${topSegment?.exceptionRate ?? 0}%.`, `${prioritized.filter((item) => item.priority === "P0").length} synthetic exceptions are P0 and ${prioritized.filter((item) => item.priority === "P1").length} are P1 under the explainable priority model.`], actions: ["Start with the top Pareto category and validate its control evidence.", "Review P0/P1 exception recommendations before changing thresholds.", "Use the what-if simulator to compare proposed control adoption against the baseline."], evidence: { kpis, topPareto: pareto.slice(0, 3), priorityCounts: { P0: prioritized.filter((item) => item.priority === "P0").length, P1: prioritized.filter((item) => item.priority === "P1").length, P2: prioritized.filter((item) => item.priority === "P2").length, P3: prioritized.filter((item) => item.priority === "P3").length } }, label: "GENERATED FROM SYNTHETIC / MODELLED DEMONSTRATION DATA" };
+}
+
+export function simulateScenario(rows: SyntheticQuote[], inputs: { discountThreshold: number; approvalSlaHours: number; configurationCoverage: number; requiredFieldCompliance: number; priceVersionEnforcement: number; documentCompleteness: number; controlAdoption: number }) {
+  const baseline = getKpis(rows);
+  const adoption = clamp(inputs.controlAdoption, 0, 1);
+  let affectedVolume = 0;
+  const scenarioRows = rows.map((row) => {
+    const next = { ...row };
+    let changed = false;
+    if (next.discountPercentage > inputs.discountThreshold && adoption > 0) { next.pricingException = adoption < 1 ? next.pricingException : false; next.approvalAgeHours = Math.min(next.approvalAgeHours, inputs.approvalSlaHours); changed = true; }
+    if (next.compatibilityStatus === "Incompatible" && inputs.configurationCoverage > 0) { next.compatibilityStatus = adoption >= inputs.configurationCoverage ? "Compatible" : next.compatibilityStatus; next.configurationStatus = next.compatibilityStatus === "Compatible" ? "Valid" : next.configurationStatus; changed = true; }
+    if (next.requiredAttributeStatus === "Missing" && inputs.requiredFieldCompliance > 0) { next.requiredAttributeStatus = adoption >= inputs.requiredFieldCompliance ? "Complete" : next.requiredAttributeStatus; changed = true; }
+    if (!next.documentComplete && inputs.documentCompleteness > 0) { next.documentComplete = adoption >= inputs.documentCompleteness; changed = true; }
+    if (changed) { next.reworkCount = Math.max(0, Math.round(next.reworkCount * (1 - adoption * 0.6))); next.reworkFlag = next.reworkCount > 0; next.customerClarificationCount = Math.max(0, Math.round(next.customerClarificationCount * (1 - adoption * 0.5))); next.exceptionFlag = Boolean(next.compatibilityStatus === "Incompatible" || next.requiredAttributeStatus === "Missing" || next.pricingException || !next.documentComplete || next.customerClarificationCount > 0); affectedVolume++; }
+    return next;
+  });
+  const proposed = getKpis(scenarioRows);
+  return { inputs, baseline, proposed, affectedVolume, modelledImpact: { exceptionRateDelta: round(proposed.exceptionRate - baseline.exceptionRate), reworkRateDelta: round(proposed.reworkRate - baseline.reworkRate), firstTimeRightDelta: round(proposed.firstTimeRight - baseline.firstTimeRight), approvalAgingDelta: round(proposed.approvalAging - baseline.approvalAging) }, label: "SIMULATED / MODELLED RESULT — NOT CAUSAL OR REALIZED", assumptions: ["The scenario transforms synthetic flags using explicit control-adoption assumptions.", "Affected volume is the count of synthetic rows touched by the scenario.", "No production impact or Pentair savings is inferred."] };
+}
+
+
+export function getLineage() {
+  return [
+    { metric: "Quote Cycle Time", source: "requestCompleteAt + releasedAt", transformation: "hoursBetween(start, end)", calculation: "median and P90 over valid released records", dashboard: "Quote cycle time / trend" },
+    { metric: "First-Time-Right", source: "quoteStatus, approvalStatus, reworkFlag, customerClarificationCount", transformation: "approvedReleased population filter", calculation: "clean approved released quotes ÷ approved released quotes", dashboard: "First-time-right KPI" },
+    { metric: "Exception Rate", source: "exceptionFlag", transformation: "synthetic control-condition evaluation", calculation: "exception records ÷ active KPI scope", dashboard: "Exception rate / trend" },
+    { metric: "Quote-to-Order", source: "convertedToOrder + approvedReleased", transformation: "comparable approved/released population", calculation: "converted comparable quotes ÷ comparable quotes", dashboard: "Quote-to-order KPI" },
+    { metric: "Risk Score", source: "configuration, pricing, approval, documents, rework", transformation: "weighted deterministic factors", calculation: "capped explainable point score", dashboard: "Risk badge / quote detail" },
+  ];
 }
