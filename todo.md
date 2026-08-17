@@ -260,3 +260,10 @@
 - [x] Add a deterministic in-memory Configure version-history summary that records governed changes without claiming durable persistence when unavailable
 - [x] Add an explicit Configure cancel/reset draft action for the edit/preview flow
 - [x] Add focused regression coverage and update the comparison/readiness artifacts
+
+## Next execution brief after Configure delta
+- [x] Compare the latest attachment against the current execution-brief checkpoint and master capability checklist
+- [x] Classify items as satisfied, partial, locally achievable, EXTERNAL/BLOCKED, or DEFERRED
+- [x] Define and document the minimal additive scope without duplicating stable Configure behavior
+- [x] Implement justified local changes and focused regression coverage, if any — no additional application code justified; existing Configure regression coverage retained
+- [x] Run validation, update readiness artifacts, and save the next execution-brief checkpoint
