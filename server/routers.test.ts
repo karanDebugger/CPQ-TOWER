@@ -26,7 +26,7 @@ describe("cpq API procedures", () => {
     expect(result.intelligence.method).toContain("anomaly");
   });
 
-  it("supports quote list filtering and quote detail lookup", async () => {
+  it("supports quote list filtering, quote detail lookup, and protected control evidence", async () => {
     const caller = appRouter.createCaller(createContext());
     const list = await caller.cpq.quotes({ search: "Q-100000", limit: 10 });
     expect(list).toHaveLength(1);
@@ -34,6 +34,11 @@ describe("cpq API procedures", () => {
     const detail = await caller.cpq.quote({ quoteId: "Q-100000" });
     expect(detail?.quoteId).toBe("Q-100000");
     expect(detail?.risk).toHaveProperty("score");
+    const authenticated = appRouter.createCaller({ user: { id: 1, openId: "evidence-user", email: "evidence@example.com", name: "Evidence User", loginMethod: "test", role: "user", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const evidence = await authenticated.cpq.controlEvidence({ quoteId: "Q-100000" });
+    expect(evidence?.syntheticOnly).toBe(true);
+    expect(evidence?.evidence).toHaveLength(6);
+    expect(evidence?.evidence[0]?.controlVersion).toBe("synthetic-control-catalog-v1");
   });
 
   it("returns configurable modelled business-case output", async () => {

@@ -162,6 +162,49 @@ export function evaluateControls(row: SyntheticQuote, rules: ReadonlyArray<(type
   return rules.filter((rule) => rule.enabled).map((rule) => evaluateRule(rule, row)).filter((finding): finding is ControlFinding => finding !== null);
 }
 
+export type ControlEvaluationEvidence = {
+  quoteId: string;
+  controlId: string;
+  controlVersion: string;
+  sourceDataVersion: string;
+  evaluatedAt: string;
+  evaluatedBy: "deterministic-control-engine";
+  triggered: boolean;
+  what: string;
+  why: string;
+  dataContributors: string[];
+  severity: string;
+  action: string;
+  recommendation: string;
+};
+
+/**
+ * Provides reproducible, audit-friendly evidence for every catalog rule without
+ * changing the existing control trigger semantics. Versions are synthetic
+ * catalog/data identifiers, not production governance claims.
+ */
+export function getControlEvaluationEvidence(row: SyntheticQuote, evaluatedAt = "2026-08-17T00:00:00.000Z"): ControlEvaluationEvidence[] {
+  return RULE_DEFINITIONS.map((rule) => {
+    const finding = evaluateRule(rule, row);
+    const triggered = finding !== null;
+    return {
+      quoteId: row.quoteId,
+      controlId: rule.id,
+      controlVersion: "synthetic-control-catalog-v1",
+      sourceDataVersion: "synthetic-generator-v1",
+      evaluatedAt,
+      evaluatedBy: "deterministic-control-engine",
+      triggered,
+      what: triggered ? finding.ruleName : "No trigger",
+      why: triggered ? finding.evidence : `Rule evaluated with no trigger: ${rule.description}`,
+      dataContributors: triggered ? [row.quoteId, rule.id, row.createdAt] : [row.quoteId, rule.id],
+      severity: triggered ? finding.severity : rule.severity,
+      action: triggered ? finding.action : "No action",
+      recommendation: triggered ? finding.recommendation : "No intervention indicated by this rule.",
+    };
+  });
+}
+
 export function getControls(row: SyntheticQuote): ControlFinding[] {
   return evaluateControls(row, RULE_DEFINITIONS);
 }

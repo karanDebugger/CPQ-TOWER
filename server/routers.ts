@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { permissionProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, simulateScenario } from "./cpq-engine";
+import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControlEvaluationEvidence, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, simulateScenario } from "./cpq-engine";
 import { invokeLLM } from "./_core/llm";
 import { PILOT_SCOPE, RULE_DEFINITIONS } from "@shared/cpq";
 import { z } from "zod";
@@ -66,6 +66,11 @@ export const appRouter = router({
       const row = quotes.find((quote) => quote.quoteId === input.quoteId);
       if (!row) return null;
       return { ...row, risk: getRisk(row, quotes), controls: getControls(row) };
+    }),
+    controlEvidence: permissionProcedure("view:quote").input(z.object({ quoteId: z.string().min(1) })).query(({ input }) => {
+      const row = quotes.find((quote) => quote.quoteId === input.quoteId);
+      if (!row) return null;
+      return { quoteId: row.quoteId, syntheticOnly: true as const, evidence: getControlEvaluationEvidence(row) };
     }),
     pilot: publicProcedure.query(() => getPilot(quotes)),
     scenario: publicProcedure.input(z.object({ discountThreshold: z.number(), approvalSlaHours: z.number(), configurationCoverage: z.number(), requiredFieldCompliance: z.number(), priceVersionEnforcement: z.number(), documentCompleteness: z.number(), controlAdoption: z.number() })).query(({ input }) => simulateScenario(scopeQuotes, input)),

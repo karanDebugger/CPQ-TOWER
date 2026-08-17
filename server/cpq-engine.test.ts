@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateQuotes, evaluateControls, getBreakdowns, getBusinessCase, getControlEffectiveness, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getManagementBrief, getPareto, getQualityReport, getRisk, getPilot, getTrends, simulateScenario } from "./cpq-engine";
+import { generateQuotes, evaluateControls, getBreakdowns, getBusinessCase, getControlEffectiveness, getControlEvaluationEvidence, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getManagementBrief, getPareto, getQualityReport, getRisk, getPilot, getTrends, simulateScenario } from "./cpq-engine";
 
 const rows = generateQuotes(10000, 42);
 
@@ -59,6 +59,18 @@ describe("controls, risk, pilot, and business case", () => {
       expect(quote, `fixture for ${ruleId}`).toBeDefined();
       expect(getControls(quote!).some((finding) => finding.ruleId === ruleId)).toBe(true);
     });
+  });
+
+  it("emits reproducible explainability evidence for every configured control", () => {
+    const quote = rows.find((row) => getControls(row).length > 0)!;
+    const evidence = getControlEvaluationEvidence(quote, "2026-08-17T00:00:00.000Z");
+    expect(evidence).toHaveLength(6);
+    expect(evidence.some((item) => item.triggered)).toBe(true);
+    expect(evidence.every((item) => item.quoteId === quote.quoteId)).toBe(true);
+    expect(evidence.every((item) => item.controlVersion === "synthetic-control-catalog-v1")).toBe(true);
+    expect(evidence.every((item) => item.sourceDataVersion === "synthetic-generator-v1")).toBe(true);
+    expect(evidence.every((item) => item.evaluatedBy === "deterministic-control-engine")).toBe(true);
+    expect(evidence.every((item) => item.why.length > 0 && item.recommendation.length > 0)).toBe(true);
   });
 
   it("does not emit a finding for a disabled catalog rule", () => {
