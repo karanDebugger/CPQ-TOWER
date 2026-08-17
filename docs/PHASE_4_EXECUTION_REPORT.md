@@ -59,3 +59,9 @@ The project has moved from a Phase 3 hardening baseline to a **Phase 4 foundatio
 ## Recommended next increment
 
 The next implementation increment should provide approved synthetic test-session state and execute the Playwright suite, then add an ephemeral database integration harness for transaction/concurrency tests. After that, add reproducible API/ingestion load scenarios and a background-job/DLQ abstraction before considering any production adapter work.
+
+## Continuation evidence
+
+The continuation added a database-independent `MutationLedger` harness for concurrent exception, control, and ingestion idempotency namespaces. The full Vitest suite now passes **39 tests** across five files. A local synthetic load harness executed 400 concurrent requests across `/healthz` and `/readyz` at concurrency 40 with **0% errors**, **24.31ms p95**, and a 500ms threshold; the JSON result is retained at `artifacts/phase4-load.json`, and the CI workflow uploads the report. Dependency audit findings remain fail-closed and are now retained as `pnpm-audit.json` CI evidence with remediation policy documented in `docs/DEPENDENCY_SECURITY_REMEDIATION.md`.
+
+The remaining external prerequisites are unchanged: approved synthetic authenticated session states for Playwright execution, ephemeral-database concurrency testing, hosted Gitleaks and Trivy execution, dependency remediation or formal risk acceptance, sustained API/database/ingestion soak testing, background jobs, distributed tracing, and backup/restore operations.

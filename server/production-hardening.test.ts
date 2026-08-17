@@ -6,6 +6,7 @@ import { authorizedGrounding, refuseUnauthorized, safeTelemetry, validateAiOutpu
 import { MetricsRegistry } from "./production/observability";
 import { auditEventForTransition, transitionException } from "./production/workflow";
 import { CircuitBreaker, TimeoutError, exponentialBackoff, withTimeout } from "./production/reliability";
+import { MutationLedger } from "./production/mutation-contracts";
 import { generateQuotes, getKpis } from "./cpq-engine";
 
 describe("Phase 3 hardening contracts", () => {
@@ -84,6 +85,15 @@ describe("Phase 3 hardening contracts", () => {
     expect(breaker.canRequest()).toBe(false);
     breaker.recordSuccess();
     expect(breaker.canRequest()).toBe(true);
+  });
+
+  it("enforces database-independent at-most-once mutation contracts", async () => {
+    const ledger = new MutationLedger();
+    let executions = 0;
+    const results = await Promise.all(["exception", "control", "ingestion"].flatMap((namespace) => Array.from({ length: 25 }, () => ledger.once(namespace as "exception" | "control" | "ingestion", "same-key", async () => { executions += 1; await Promise.resolve(); return "committed"; }))));
+    expect(executions).toBe(3);
+    expect(results.filter((result) => !result.replayed)).toHaveLength(3);
+    expect(results.every((result) => result.value === "committed")).toBe(true);
   });
 
   it("records structured metrics", () => {

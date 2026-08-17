@@ -152,3 +152,10 @@
 - [ ] Remediate or formally risk-accept the 81 production-path dependency vulnerabilities (including 21 high and 1 critical)
 - [ ] Execute hosted Gitleaks and Trivy scans and review findings
 - [ ] Run sustained API, database, ingestion, and soak benchmarks
+
+## Phase 4 continuation
+- [x] Add a reproducible local synthetic load/soak harness with explicit thresholds and report output
+- [x] Add a database-independent concurrent mutation contract harness for exception, control, and ingestion idempotency paths
+- [x] Add dependency audit remediation tracking and CI artifact/report capture without weakening failing security gates
+- [x] Reconcile the master capability matrix with the continuation evidence and remaining external blockers
+- [x] Run continuation validation and save a new checkpoint

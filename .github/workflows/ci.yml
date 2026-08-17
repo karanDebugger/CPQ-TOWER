@@ -25,7 +25,21 @@ jobs:
       - run: pnpm lint
       - run: pnpm check
       - run: pnpm build
-      - run: pnpm audit --audit-level high
+      - run: pnpm dev --host 127.0.0.1 > /tmp/cpq-control-tower-dev.log 2>&1 &
+      - run: for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/healthz && break || sleep 1; done
+      - run: mkdir -p artifacts
+      - run: LOAD_REPORT_FILE=artifacts/phase4-load.json pnpm test:load
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-load-report
+          path: artifacts/phase4-load.json
+      - run: pnpm audit --audit-level high --json > artifacts/pnpm-audit.json || (status=$?; echo "pnpm audit failed with status $status"; exit $status)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit-report
+          path: artifacts/pnpm-audit.json
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
