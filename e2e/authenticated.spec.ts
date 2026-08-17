@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
+import {
+  getSyntheticUser,
+  type SyntheticTestRole,
+} from "./fixtures/synthetic-users";
 
-const role = process.env.E2E_ROLE ?? "analyst";
+const role = (process.env.E2E_ROLE ?? "auditor") as SyntheticTestRole;
+const syntheticUser = getSyntheticUser(role);
 
 test.describe("authenticated synthetic CPQ Control Tower", () => {
   test("loads the dashboard with explicit synthetic scope and KPI denominator", async ({
@@ -15,7 +20,8 @@ test.describe("authenticated synthetic CPQ Control Tower", () => {
   test("preserves role-aware control navigation contract", async ({ page }) => {
     await page.goto("/");
     const controls = page.getByRole("button", { name: "Control rules" });
-    if (role === "admin") await expect(controls).toBeVisible();
+    if (syntheticUser.expectedControlNavigation === "visible")
+      await expect(controls).toBeVisible();
     else await expect(controls).toHaveCount(0);
   });
 
@@ -32,7 +38,7 @@ test.describe("authenticated synthetic CPQ Control Tower", () => {
   test("allows an authorized synthetic exception transition", async ({
     page,
   }) => {
-    test.skip(role !== "admin");
+    test.skip(syntheticUser.expectedExceptionMutation !== "allowed");
     const response = await page.request.post(
       "/api/trpc/production.exceptionTransition",
       {
@@ -56,7 +62,7 @@ test.describe("authenticated synthetic CPQ Control Tower", () => {
   test("rejects an unauthorized synthetic exception transition", async ({
     page,
   }) => {
-    test.skip(role !== "auditor");
+    test.skip(syntheticUser.expectedExceptionMutation !== "forbidden");
     const response = await page.request.post(
       "/api/trpc/production.exceptionTransition",
       {

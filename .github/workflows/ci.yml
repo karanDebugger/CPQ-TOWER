@@ -63,3 +63,61 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+
+  phase4-external-validation:
+    if: vars.PHASE4_EXTERNAL_VALIDATION == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      E2E_BASE_URL: ${{ vars.PHASE4_E2E_BASE_URL || 'http://127.0.0.1:3000' }}
+      PHASE4_EPHEMERAL_DATABASE_URL: ${{ secrets.PHASE4_EPHEMERAL_DATABASE_URL }}
+      PHASE4_DB_TEST_COMMAND: ${{ vars.PHASE4_DB_TEST_COMMAND }}
+      PHASE4_SOAK_ITERATIONS: ${{ vars.PHASE4_SOAK_ITERATIONS || '10' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Materialize approved synthetic Admin session state
+        env:
+          E2E_ADMIN_STORAGE_STATE_JSON: ${{ secrets.E2E_ADMIN_STORAGE_STATE_JSON }}
+        run: |
+          test -n "$E2E_ADMIN_STORAGE_STATE_JSON"
+          mkdir -p .ci/e2e
+          printf '%s' "$E2E_ADMIN_STORAGE_STATE_JSON" > .ci/e2e/admin.storage-state.json
+      - name: Run authenticated synthetic Admin E2E
+        env:
+          E2E_RUN: 'true'
+          E2E_ROLE: admin
+          E2E_STORAGE_STATE: .ci/e2e/admin.storage-state.json
+        run: pnpm test:e2e
+      - name: Materialize approved synthetic Auditor session state
+        env:
+          E2E_AUDITOR_STORAGE_STATE_JSON: ${{ secrets.E2E_AUDITOR_STORAGE_STATE_JSON }}
+        run: |
+          test -n "$E2E_AUDITOR_STORAGE_STATE_JSON"
+          printf '%s' "$E2E_AUDITOR_STORAGE_STATE_JSON" > .ci/e2e/auditor.storage-state.json
+      - name: Run authenticated synthetic Auditor E2E
+        env:
+          E2E_RUN: 'true'
+          E2E_ROLE: auditor
+          E2E_STORAGE_STATE: .ci/e2e/auditor.storage-state.json
+        run: pnpm test:e2e
+      - name: Run isolated database concurrency gate
+        run: node scripts/phase4-db-gate.mjs
+      - name: Run sustained synthetic soak gate
+        run: node scripts/phase4-soak.mjs
+      - name: Upload external validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-external-validation
+          path: |
+            test-results/
+            artifacts/

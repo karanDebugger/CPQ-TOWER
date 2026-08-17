@@ -14,6 +14,8 @@
     "test:e2e": "playwright test",
     "test:concurrency": "vitest run server/production-hardening.test.ts --reporter=verbose",
     "test:load": "node scripts/phase4-load.mjs",
+    "test:phase4:db": "node scripts/phase4-db-gate.mjs",
+    "test:phase4:soak": "node scripts/phase4-soak.mjs",
     "db:push": "drizzle-kit generate && drizzle-kit migrate"
   },
   "dependencies": {

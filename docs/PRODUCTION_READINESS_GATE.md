@@ -1,0 +1,93 @@
+# CPQ Control Tower — Phase 4 Production Readiness Gate
+
+**Checkpoint type:** externally gated Phase 4 freeze  
+**Data boundary:** synthetic/modelled data only  
+**Production certification:** not claimed  
+**Pentair production connectivity:** none
+
+## Gate decision
+
+The current CPQ Control Tower is **demo-ready within the synthetic PoC boundary**, but it is **not production-ready and not production-certified**. Stable Phase 4 functionality is frozen. The remaining five prerequisites are explicitly classified as **BLOCKED / PENDING EXTERNAL ENVIRONMENT** or **REQUIRES SECURITY/INFRASTRUCTURE DECISION**; none is represented as a passed validation.
+
+> The complete Production Capability Master Checklist remains the source of truth. This gate report is a status interpretation of that checklist, not a replacement for it. [1]
+
+## A. IMPLEMENTED AND VALIDATED
+
+These capabilities have concrete implementation evidence and local regression evidence inside the synthetic boundary.
+
+| Master domain | Capability | Evidence and validation | Gate status |
+|---|---|---|---|
+| Security | Input validation, rate limiting, security headers, correlation IDs, permission-aware protected procedures | Server contracts and hardening tests pass; no production system is contacted. | GREEN within PoC |
+| Data | Synthetic generator, canonical quote model, adapter validation, lineage and quality contracts | Synthetic dataset and adapter seams are deterministic and documented. | GREEN within PoC |
+| CPQ Controls | Catalog-driven controls, versioned control contracts, exception state machine, audit/workflow contracts | Unit and hardening suites cover control and workflow semantics. | GREEN within PoC |
+| Intelligence | KPI lineage, Pareto/root cause, explainable risk, anomaly evidence, scenario modelling | Existing engine and regression suite pass; all outputs remain synthetic/modelled. | GREEN within PoC |
+| AI | Permission-aware grounding, deterministic fallback, prompt/model metadata, append-only telemetry contract | AI governance tests and fallback behavior are covered locally. | GREEN within PoC |
+| Reliability | Timeout, retry, exponential backoff, circuit breaker, checkpoint/replay contracts | Reliability contract tests pass without invoking external services. | GREEN within PoC |
+| DevOps | CI workflow, scoped lint, TypeScript check, build, dependency audit artifact, Gitleaks and Trivy configuration | CI definitions are present; local Gitleaks completed with no leaks. | GREEN/YELLOW |
+| Testing | 39 Vitest tests, deterministic mutation ledger, local 400-request health/readiness threshold harness | Latest local validation: 39 tests passed; local load passed with 0% errors and 21.92ms p95. | GREEN within PoC |
+| Frontend | Dashboard scope labels, Explorer pagination, role-aware navigation, exception surfaces, methodology/boundary labels | Desktop preview and existing responsive verification completed; no production claims in UI. | GREEN within PoC |
+
+## B. IMPLEMENTED BUT REQUIRES EXTERNAL VALIDATION
+
+These capabilities have a meaningful implementation foundation, but the required evidence cannot be truthfully produced inside the current environment without approved test infrastructure.
+
+| Master domain | Capability | Current implementation | Required external evidence | Current status |
+|---|---|---|---|---|
+| Security | Hosted Gitleaks and Trivy execution | CI actions and artifact paths exist; local Gitleaks passed, local Trivy executed and reported dependency findings. | Hosted workflow execution, artifact review, and remediation/risk-acceptance record. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Data | Ingestion worker execution and sustained quality/lineage pipeline | Persisted ingestion lifecycle, retry taxonomy, checkpoint/replay, lineage, quality metrics. | Approved worker/queue execution, quarantine/DLQ, replay drill, throughput and duration evidence. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| CPQ Controls | Concurrent database-backed exception/control/ingestion mutations | Application transactions and database-independent mutation ledger exist. | Ephemeral database, unique constraints, concurrent mutation run, rollback evidence. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Reliability | Failover and chaos behavior around approved integrations | Timeout/backoff/circuit contracts exist; no external integration is connected. | Approved integration test doubles or sandbox, failure injection, recovery evidence. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Observability | Centralized logs, metrics, traces, alerts, and SLO evidence | Structured logs, request IDs, metrics registry, and ingestion metrics exist. | Hosted exporter, trace propagation, alert rules, dashboards, and alert review. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Testing | Authenticated Admin and Auditor Playwright suites | Role-aware scenarios and synthetic-user metadata exist; configuration fails closed without state. | Approved synthetic Admin/Auditor storage-state files and hosted run. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Testing | Sustained API/database/ingestion/soak benchmarks | CI-ready soak wrapper and local threshold harness exist. | Approved sustained environment, selected workload, thresholds, and retained reports. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Database | Migration rehearsal, query plans, foreign-key policy, restore test | Additive indexes and schema entities exist. | Isolated database migration rehearsal, EXPLAIN evidence, backup/restore drill. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+| Frontend | Full action coverage under real role sessions | Role-aware navigation and protected mutation affordances are implemented. | Admin/Auditor session execution and browser evidence. | **BLOCKED / PENDING EXTERNAL ENVIRONMENT** |
+
+## C. NOT PRODUCTION-READY / REQUIRES SECURITY OR INFRASTRUCTURE DECISION
+
+These items are not closed by the passing application tests and require an explicit security, infrastructure, or operational decision.
+
+| Master domain | Capability or blocker | Evidence | Required decision/action | Gate status |
+|---|---|---|---|---|
+| Security | Production dependency security | Production-only audit remains at 48 vulnerabilities, including 6 high and 1 critical. Direct tRPC, Axios, nanoid, and Drizzle paths were upgraded. Recharts 3 was evaluated and reverted because the stable chart wrapper requires a type migration. | Remediate remaining findings, remove paths, or obtain time-bounded security-owner risk acceptance. | **RED** |
+| Security | Formal application security review | Headers, validation, rate limiting, and permissions exist, but no penetration test or formal threat-model sign-off exists. | Security review, threat model, penetration test, and deployment policy approval. | **RED** |
+| Data | Production data access and adapter activation | No production adapter or Pentair system is connected by design. | Separate approved production-adapter project with network, identity, data classification, rollback, and change controls. | **RED / INTENTIONALLY DEFERRED** |
+| Reliability | Background worker, queue, lease ownership, and DLQ | No worker/queue/DLQ is fabricated in the PoC. | Select and operate an approved job platform with ownership and replay procedures. | **RED** |
+| Observability | Distributed tracing and SLO operations | Request IDs and structured logs exist; no trace exporter or operational SLO dashboard is configured. | Adopt trace propagation/export, alert ownership, and SLO/error-budget policy. | **RED** |
+| DevOps | Backup and disaster recovery | No production backup, restore rehearsal, retention policy, or recovery objective is configured. | Approve backup/restore design, RPO/RTO, retention, and rehearsal cadence. | **RED** |
+| Database | Production migration and recovery governance | Schema and additive indexes exist, but production migration rehearsal and restore evidence are absent. | Approve migration owner, rollback strategy, backup, and recovery controls. | **RED** |
+| Testing | Five external prerequisites | Admin/Auditor E2E, ephemeral-database concurrency, dependency remediation/risk acceptance, hosted security scans, and sustained load/soak are not passed. | Provide approved environment or formally retain the gates as blocked. | **RED** |
+| AI | Production model evaluation, retrieval, human review, and cost controls | Grounded fallback and telemetry exist; no production model/retrieval evaluation is claimed. | Approve model, evaluation set, human review, privacy, cost, and escalation policy. | **RED / DEFERRED** |
+
+## Master checklist reconciliation
+
+| Checklist domain | Accounted for | Final gate interpretation |
+|---|---:|---|
+| Security | Yes | Implemented controls are validated locally; dependency and formal security gates remain RED. |
+| Data | Yes | Synthetic data and adapter seams are validated; production ingestion execution remains blocked. |
+| CPQ Controls | Yes | Control and workflow contracts are implemented; database-backed concurrent execution remains blocked. |
+| Intelligence | Yes | Synthetic/modelled analytics are validated; production-data validation is not claimed. |
+| AI | Yes | Grounding, fallback, and telemetry are implemented; production evaluation is deferred. |
+| Reliability | Yes | Contracts are tested; external failover and worker operations remain blocked. |
+| Observability | Yes | Local structured observability exists; centralized tracing/SLO operations are absent. |
+| DevOps | Yes | CI-ready configuration exists; hosted scan evidence and release promotion remain gated. |
+| Testing | Yes | Local tests pass; authenticated E2E, ephemeral DB, and sustained soak remain blocked. |
+| Database | Yes | Schema/index foundation exists; migration, query-plan, concurrency, and restore evidence remain pending. |
+| Frontend | Yes | Role-aware synthetic UI behavior is implemented; authenticated role-session evidence remains pending. |
+
+## Exact external prerequisites for the next validation phase
+
+The next environment-enabled phase requires synthetic Admin and Auditor Playwright storage-state files, an isolated database URL and explicit database test command, a hosted runner capable of executing Gitleaks and Trivy, a security-owner decision for the remaining critical/high findings, and an approved sustained load/soak environment. None of these prerequisites requires real Pentair access.
+
+## Freeze statement
+
+The stable Phase 4 implementation is frozen at the associated checkpoint. No additional speculative architectural changes are required for this gate. The project must not be described as production-certified until the RED items are remediated or formally approved and the externally gated validations produce retained evidence.
+
+## References
+
+[1]: ./PHASE_4_CAPABILITY_MATRIX.md "Complete Phase 4 capability matrix"
+[2]: ./DEPENDENCY_SECURITY_INVENTORY.md "Dependency security inventory"
+[3]: ./PHASE_4_EXTERNAL_VALIDATION_RUNBOOK.md "Phase 4 external validation runbook"
+[4]: ./PRODUCTION_READINESS_SCORECARD.md "Production-readiness scorecard"
+[5]: https://pnpm.io/cli/audit "pnpm audit documentation"
+[6]: https://playwright.dev/docs/auth "Playwright authentication guidance"

@@ -77,3 +77,9 @@ The targeted remediation sequence also upgraded nanoid to 5.1.16 and Drizzle ORM
 The authenticated E2E command was re-run after dependency remediation and correctly failed closed because no `E2E_RUN=true` synthetic session-state configuration was supplied. This is an expected blocked-validation result, not an unauthenticated pass.
 
 After reverting the incompatible Recharts 3 experiment, the stable project passed the full validation suite again: 39 Vitest tests, TypeScript, scoped lint, production build, and a local 400-request load run with 0% errors and **21.92ms p95**. Recharts 3 remains a planned, separately scoped chart-wrapper migration rather than an unvalidated security change.
+
+## Gated Phase 4 freeze continuation
+
+The stable implementation now includes a complete dependency inventory at `docs/DEPENDENCY_SECURITY_INVENTORY.md`, synthetic Admin/Auditor role metadata at `e2e/fixtures/synthetic-users.ts`, and CI-ready external-validation configuration in `.github/workflows/ci.yml`, `scripts/phase4-db-gate.mjs`, and `scripts/phase4-soak.mjs`. These external jobs are disabled by default and fail closed when required environment inputs are absent.
+
+The safe local validation run passed **39 Vitest tests**, TypeScript, scoped lint, and production build. The authenticated E2E command intentionally failed closed without an approved synthetic storage-state file, and the isolated-database wrapper intentionally returned its blocked status without an approved ephemeral database URL and test command. These are recorded as **BLOCKED / PENDING EXTERNAL ENVIRONMENT**, not passes. The current production-only audit remains fail-closed at 48 findings, including 6 high and 1 critical.

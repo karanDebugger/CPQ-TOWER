@@ -119,3 +119,8 @@ playwright-report/
 e2e/.auth/
 *.storage-state.json
 artifacts/
+
+# Phase 4 generated security/load evidence and CI-only authenticated state
+artifacts/security/
+artifacts/phase4-soak/
+.ci/e2e/
