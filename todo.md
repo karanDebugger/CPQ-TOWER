@@ -209,3 +209,11 @@
 ## Phase 8 UI regression coverage
 - [x] Add testable contracts for dashboard shortcut navigation, quote-page reset, empty-state behavior, and keyboard quote-row activation
 - [x] Rerun the full validation suite and update the Phase 8 evidence with the revised test count
+
+## Phase 9 product and UX implementation
+- [x] Inspect the Phase 8 checkpoint and classify Phase 9 behaviors as already working, locally achievable, EXTERNAL/BLOCKED, or DEFERRED
+- [x] Define and document the smallest coherent Phase 9 product increment
+- [x] Improve executive dashboard drill-down, Explorer behavior, exception detail, root-cause drill-down, decision support, controls/audit visibility, AI fallback UX, and demo states where confirmed gaps exist
+- [x] Add deterministic regression coverage for every Phase 9 behavior implemented
+- [x] Run TypeScript, tests, scoped lint, production build, local health/readiness validation, and visual verification
+- [x] Update Phase 9 capability/readiness artifacts and save the checkpoint

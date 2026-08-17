@@ -75,3 +75,17 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
 .empty-state strong { color: #425a73; font-size: 13px; }
 .data-table tbody tr:focus-visible { outline: 2px solid #3b82c4; outline-offset: -2px; background: #f5f9fc; }
 @media (max-width: 920px) { .topbar-actions { gap: 7px; flex-wrap: wrap; justify-content: flex-end; } .readiness-badge { display: none; } }
+
+.metric-card-actionable { cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.metric-card-actionable:hover { transform: translateY(-2px); border-color: #a8c9df; box-shadow: 0 12px 24px #20344d12; }
+.metric-card-actionable:focus-visible { outline: 2px solid #3b82c4; outline-offset: 2px; }
+.table-sort { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; font-weight: inherit; }
+.table-sort:hover, .table-sort:focus-visible { color: #297cad; }
+
+.pareto-row-actionable { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 8px; padding: 6px 5px; transition: background .15s, transform .15s; }
+.pareto-row-actionable:hover, .pareto-row-actionable:focus-visible { background: #f5f9fc; transform: translateX(2px); outline: 2px solid #3b82c433; }
+.audit-context { display: flex; gap: 10px; align-items: flex-start; color: #45708b; font-size: 11px; }
+.audit-context svg { flex: 0 0 auto; margin-top: 1px; color: #2b90b0; }
+.audit-context strong, .audit-context span { display: block; }
+.audit-context span { color: #7b8b9e; margin-top: 4px; line-height: 1.5; }
+.assistant-boundary { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: #168a6a; font-size: 10px; }
