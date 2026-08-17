@@ -65,6 +65,22 @@ describe("cpq API procedures", () => {
     expect(result.fallback).toBe(false);
   });
 
+  it("grounds configuration-aware fallback answers with version, threshold, observation, and decision", async () => {
+    const authenticated = appRouter.createCaller({ user: { id: 7, openId: "config-ai-user", email: "config-ai@example.com", name: "Config AI User", loginMethod: "test", role: "user", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] });
+    const result = await authenticated.cpq.assistantSecure({ question: "Why was this quote flagged by the active configuration rule?" });
+    expect(result.grounded).toBe(true);
+    expect(result.fallback).toBe(true);
+    expect(result.answer).toContain("Synthetic configuration evidence");
+    expect(result.answer).toContain("version");
+    expect(result.answer).toContain("threshold");
+    expect(result.answer).toContain("deterministic control decision");
+    expect(result.evidence.configurationEvidence?.length).toBeGreaterThan(0);
+  });
+
+  it("rejects configuration-aware assistant retrieval without authentication", async () => {
+    await expect(appRouter.createCaller(createContext()).cpq.assistantSecure({ question: "Explain the active rule" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
   it("falls back when the optional LLM path throws", async () => {
     process.env.CPQ_ENABLE_LLM = "true";
     process.env.BUILT_IN_FORGE_API_KEY = "test-key";

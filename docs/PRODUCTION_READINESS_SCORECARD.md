@@ -72,3 +72,8 @@ The additional Phase 11 execution brief was compared against the Configure check
 ## Next execution brief incorporation
 
 The latest attachment was incorporated as the next execution brief and found to repeat the already delivered Configure-centric scope. No additional application code was justified. Existing version history, cancel/reset, preview, governed lifecycle, authorization, error/retry, audit context, deterministic behavior impact, and synthetic-only labeling remain unchanged. Validation remains **66 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 8.49ms, and **20.87ms p95**. Status remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**, with all external prerequisites and dependency decisions unchanged.
+
+
+## Next implementation brief — configuration-aware AI evidence
+
+Implemented permission-aware structured configuration evidence in `assistantSecure`, including rule ID/name, version, lifecycle, threshold, observed synthetic value, deterministic decision, quote ID, and synthetic-only labeling. Configuration questions now use deterministic fallback explanations grounded in this evidence; the optional LLM path receives the same authorized context. Final local validation passed **68 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 7.78ms, and **50.97ms p95**. Status remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**; the six historical external prerequisites and dependency/security decisions remain **BLOCKED / EXTERNAL / RED / DEFERRED**.

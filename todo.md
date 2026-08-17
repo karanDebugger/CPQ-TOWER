@@ -267,3 +267,11 @@
 - [x] Define and document the minimal additive scope without duplicating stable Configure behavior
 - [x] Implement justified local changes and focused regression coverage, if any — no additional application code justified; existing Configure regression coverage retained
 - [x] Run validation, update readiness artifacts, and save the next execution-brief checkpoint
+
+## Next implementation brief — configuration-aware AI evidence
+- [x] Inspect current grounded AI and Configure evidence contracts and define the security boundary
+- [x] Implement permission-aware structured configuration evidence retrieval for the AI Assistant
+- [x] Add deterministic fallback explanations that cite rule, version, threshold, observed value, and control decision without unsupported claims
+- [x] Add authorization, grounding, telemetry, and regression coverage
+- [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
+- [x] Update readiness artifacts and save the implementation checkpoint
