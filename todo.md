@@ -1,0 +1,63 @@
+# Project TODO
+
+## Phase 0 — Requirements and architecture
+- [x] Analyze attached CPQ Control Tower business-requirements source
+- [x] Document supported requirements, synthetic assumptions, implementation decisions, ambiguities, and limitations
+- [x] Document architecture, data model, KPI definitions, control-rule design, UI structure, AI/ML approach, and implementation plan
+
+## Phase 1 — Foundation
+- [x] Establish modular project structure and synthetic pilot scope
+- [x] Implement reproducible synthetic quote generator with 10,000+ records
+- [x] Implement database/schema and application data access
+- [x] Implement data-quality pipeline and quality score
+- [x] Implement KPI engine and KPI definitions documentation
+- [x] Create initial project documentation and environment guidance (platform-managed secrets; no secrets required for demo)
+- [x] Add foundation tests
+
+## Phase 2 — Analytics
+- [x] Implement leakage analysis and dynamic Pareto
+- [x] Implement root-cause breakdowns and KPI APIs
+- [x] Implement explainable risk scoring
+- [x] Add analytics tests
+
+## Phase 3 — Controls
+- [x] Implement configuration compatibility control
+- [x] Implement required-attribute control
+- [x] Implement price-version control
+- [x] Implement discount approval control
+- [x] Implement document-completeness control
+- [x] Implement approval-aging escalation
+- [x] Implement reusable rule engine and tests
+
+## Phase 4 — Frontend
+- [x] Build executive dashboard
+- [x] Build quote explorer and quote detail/risk analyzer
+- [x] Build exception center
+- [x] Build root-cause/Pareto view
+- [x] Build control-rules view
+- [x] Build data-quality and methodology views
+
+## Phase 5 — Intelligence and pilot
+- [x] Implement explainable analytical intelligence capability
+- [x] Implement grounded AI assistant with deterministic fallback
+- [x] Implement reproducible simulated before/after intervention
+- [x] Implement configurable business-impact model
+
+## Phase 6 — Validation and delivery
+- [x] Add complete documentation and demo guide
+- [x] Add Docker and local run instructions without production claims
+- [x] Run unit/API/frontend tests and fix failures
+- [x] Verify responsive UI visually
+- [x] Save final project checkpoint and deliver version
+
+## Validation gaps identified
+- [x] Refactor control evaluation into a catalog-driven rule engine and add rule-level tests
+- [x] Implement one explicit explainable intelligence feature beyond baseline risk scoring
+- [x] Add modular grounded LLM path with deterministic fallback and tests
+
+## Final validation gaps identified
+- [x] Add API/router tests for overview, quote, quote list, business case, and assistant procedures
+- [x] Add frontend interaction coverage for key dashboard flows
+- [x] Verify desktop, tablet, and mobile responsive states including drawer and table behavior
+- [x] Add rule-level tests for all six controls and enabled/disabled catalog behavior
+- [x] Add assistant tests for LLM success, missing-environment fallback, and LLM-error fallback

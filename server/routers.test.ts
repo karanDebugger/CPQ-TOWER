@@ -1,0 +1,70 @@
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
+import { appRouter } from "./routers";
+import { invokeLLM } from "./_core/llm";
+import type { TrpcContext } from "./_core/context";
+
+vi.mock("./_core/llm", () => ({ invokeLLM: vi.fn() }));
+
+function createContext(): TrpcContext {
+  return { user: undefined, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] };
+}
+
+const llmMock = vi.mocked(invokeLLM);
+
+describe("cpq API procedures", () => {
+  beforeEach(() => { vi.clearAllMocks(); delete process.env.CPQ_ENABLE_LLM; });
+  afterEach(() => { delete process.env.CPQ_ENABLE_LLM; });
+
+  it("returns overview data with scope, KPIs, Pareto, rules, and intelligence", async () => {
+    const result = await appRouter.createCaller(createContext()).cpq.overview();
+    expect(result.scope.label).toContain("SYNTHETIC");
+    expect(result.kpis.totalQuotes).toBe(10000);
+    expect(result.pareto.length).toBeGreaterThan(0);
+    expect(result.rules).toHaveLength(6);
+    expect(result.intelligence.method).toContain("anomaly");
+  });
+
+  it("supports quote list filtering and quote detail lookup", async () => {
+    const caller = appRouter.createCaller(createContext());
+    const list = await caller.cpq.quotes({ search: "Q-100000", limit: 10 });
+    expect(list).toHaveLength(1);
+    expect(list[0]?.quoteId).toBe("Q-100000");
+    const detail = await caller.cpq.quote({ quoteId: "Q-100000" });
+    expect(detail?.quoteId).toBe("Q-100000");
+    expect(detail?.risk).toHaveProperty("score");
+  });
+
+  it("returns configurable modelled business-case output", async () => {
+    const result = await appRouter.createCaller(createContext()).cpq.businessCase({ annualVolume: 1000, reworkHours: 2, hourlyCost: 20, expediteCost: 30, marginProtection: 5000, implementationCost: 1000, maintenanceCost: 500 });
+    expect(result.label).toContain("NOT REALIZED");
+    expect(result.annualizedBenefit).toBeDefined();
+  });
+
+  it("uses the deterministic assistant fallback unless LLM is explicitly enabled", async () => {
+    const result = await appRouter.createCaller(createContext()).cpq.assistant({ question: "What are the top leakage drivers?" });
+    expect(result.grounded).toBe(true);
+    expect(result.fallback).toBe(true);
+    expect(result.answer).toContain("synthetic");
+    expect(llmMock).not.toHaveBeenCalled();
+  });
+
+  it("returns a grounded LLM answer when the optional path succeeds", async () => {
+    process.env.CPQ_ENABLE_LLM = "true";
+    process.env.BUILT_IN_FORGE_API_KEY = "test-key";
+    process.env.BUILT_IN_FORGE_API_URL = "https://example.invalid";
+    llmMock.mockResolvedValueOnce({ choices: [{ message: { content: "Grounded synthetic answer" } }] } as any);
+    const result = await appRouter.createCaller(createContext()).cpq.assistant({ question: "Prioritize" });
+    expect(result.answer).toBe("Grounded synthetic answer");
+    expect(result.fallback).toBe(false);
+  });
+
+  it("falls back when the optional LLM path throws", async () => {
+    process.env.CPQ_ENABLE_LLM = "true";
+    process.env.BUILT_IN_FORGE_API_KEY = "test-key";
+    process.env.BUILT_IN_FORGE_API_URL = "https://example.invalid";
+    llmMock.mockRejectedValueOnce(new Error("simulated provider outage"));
+    const result = await appRouter.createCaller(createContext()).cpq.assistant({ question: "What are the top leakage drivers?" });
+    expect(result.fallback).toBe(true);
+    expect(result.answer).toContain("synthetic");
+  });
+});
