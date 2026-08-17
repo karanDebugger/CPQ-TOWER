@@ -1,0 +1,61 @@
+# Phase 4 Execution Report
+
+## Scope and boundary
+
+This increment implements the highest-priority Phase 4 gaps from the approved GREEN/YELLOW/RED matrix. Stable Phase 1/2/3 analytics, synthetic adapter behavior, canonical model, UI language, and explicit synthetic-only boundary were preserved. No Pentair production system, credential, customer record, or operational interface was accessed. The result is not production-certified.
+
+## Implemented in this increment
+
+| Workstream | Implemented change | Evidence |
+|---|---|---|
+| Authenticated E2E foundation | Added Playwright configuration and authenticated synthetic-session E2E scenarios for dashboard scope labels, role-aware Controls navigation, Explorer navigation, and pagination surface. The command fails closed unless `E2E_RUN=true` and `E2E_STORAGE_STATE` are supplied. | `playwright.config.ts`, `e2e/authenticated.spec.ts`, `e2e/README.md`; unauthenticated invocation was intentionally rejected with a configuration error. |
+| Concurrency testing | Added concurrent rate-limit decisions and concurrent deterministic ingestion-identity regression tests. | `server/production-hardening.test.ts`; included in the Vitest suite. |
+| Database hardening | Added non-destructive indexes for synthetic quote creation/scope/status paths and exception quote/state/updated-at paths. Added workflow-event persistence in the exception transaction. | Drizzle migration `0004_messy_maximus.sql` reviewed and applied; `db.ts` transaction writes audit and workflow evidence. |
+| Ingestion reliability | Added explicit retryable/non-retryable failure classification, safe incremental checkpoint advancement, failed-job replay semantics, persisted lifecycle update helper, and protected `manage:ingestion` mutation. | `server/production/ingestion.ts`, `server/db.ts`, `server/routers.ts`, RBAC catalog, regression tests. |
+| Reliability foundation | Added reusable timeout, exponential-backoff, and circuit-breaker contracts for future approved adapters/LLM calls without connecting external systems. | `server/production/reliability.ts` and regression tests. |
+| CI quality/security gates | Added scoped Phase 4 lint gate, explicit concurrency test execution, dependency audit, Gitleaks, filesystem Trivy scan, and existing container image Trivy scan retained. | `.github/workflows/ci.yml`, `package.json`; the scoped lint gate passes locally. |
+| Repository hygiene | Added ignores for Playwright reports and authenticated synthetic test-state files. | `.gitignore`. |
+
+## Exact validation results
+
+| Check | Result |
+|---|---|
+| Vitest unit/API/hardening suite | **38 tests passed** across 5 files. |
+| TypeScript validation | **Passed** with `pnpm check`. |
+| Scoped Phase 4 lint | **Passed** with `pnpm lint`. |
+| Production build | **Passed** with `pnpm build`; Vite emitted only the existing chunk-size advisory. |
+| Authenticated E2E | **Not executed** because no authenticated synthetic storage-state file was supplied. The command correctly fails closed rather than running unauthenticated tests. |
+| Dependency audit | **Failed**: `pnpm audit --audit-level high` reported 140 vulnerabilities (49 high, 3 critical); `pnpm audit --prod --audit-level high` reported 81 vulnerabilities (21 high, 1 critical). This is a real blocking finding, not a bypassed gate. |
+| Gitleaks / Trivy local execution | **Not available** as sandbox executables; CI workflow retains these real gates for runner execution. |
+| Database migration | **Applied successfully** for the five additive indexes. |
+| Real production/CPQ/ERP integration | **Not executed by design**. |
+
+## Updated capability matrix delta
+
+| Capability group | Previous status | Current status | Remaining gap |
+|---|---|---|---|
+| Authenticated E2E | RED | YELLOW | Test foundation exists, but execution requires approved synthetic test identities/storage state. |
+| Concurrency tests | RED | YELLOW | Deterministic contract coverage exists; database race, sustained API, and ingestion worker concurrency remain. |
+| Database indexes | RED | GREEN/YELLOW | Core synthetic quote and exception indexes are applied; broader persisted queue indexes and query-plan evidence remain. |
+| Transaction boundaries | GREEN/YELLOW | GREEN/YELLOW | Exception, audit, workflow, and ingestion persistence use transactions; control approvals and integration rollback tests remain. |
+| Ingestion retryability | YELLOW | GREEN/YELLOW | Failure taxonomy, bounded retries, replay, checkpoint advancement, and update mutation exist; no background worker/DLQ is wired. |
+| API least privilege | GREEN/YELLOW | GREEN/YELLOW | Ingestion management now has a dedicated permission; complete enterprise role/action coverage remains. |
+| Timeouts | RED | YELLOW | Reusable timeout contract exists and is tested; not yet wrapped around real external calls. |
+| Circuit breakers | RED | YELLOW | Reusable circuit-breaker contract exists and is tested; no external connector runtime exists to integrate. |
+| Background jobs | RED | RED | No worker/queue execution path was fabricated. |
+| Distributed tracing | RED | RED | Correlation IDs remain; OpenTelemetry propagation/export is not implemented. |
+| CI lint/security gates | RED/YELLOW | YELLOW | Scoped lint, dependency audit, Gitleaks, filesystem Trivy, and container Trivy workflow exist; repository execution and policy ownership remain external. |
+| Load/soak testing | RED | RED/YELLOW | Concurrency smoke coverage exists; reproducible sustained endpoint/ingestion load remains. |
+| Backup/restore | RED | RED | No production backup or restore drill was claimed or executed. |
+
+## Remaining RED items
+
+The remaining RED items are intentional or require infrastructure not available in this sandbox: background job execution, distributed tracing export, full backup/restore execution, predictive-model registry/monitoring/drift detection because no predictive model is justified or deployed, full load/soak testing, and live production adapter connectivity. These remain explicit checklist items and were not removed.
+
+## Production-readiness delta
+
+The project has moved from a Phase 3 hardening baseline to a **Phase 4 foundation increment**. It now has an authenticated E2E harness that fails closed, stronger database query paths, explicit ingestion replay/checkpoint semantics, a dedicated ingestion permission, reusable reliability primitives, and executable scoped CI gates. The dependency audit is currently a **RED security blocker** until vulnerable dependency paths are remediated or formally risk-accepted. The objectively validated status is **DEMO-READY with stronger production-oriented seams**, not production-ready, not production-certified, and not connected to Pentair production systems.
+
+## Recommended next increment
+
+The next implementation increment should provide approved synthetic test-session state and execute the Playwright suite, then add an ephemeral database integration harness for transaction/concurrency tests. After that, add reproducible API/ingestion load scenarios and a background-job/DLQ abstraction before considering any production adapter work.

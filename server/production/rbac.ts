@@ -1,15 +1,15 @@
 export const ENTERPRISE_ROLES = ["Executive", "CPQ Analyst", "Sales Operations", "Pricing", "Approver", "Control Owner", "Administrator", "Auditor"] as const;
 export type EnterpriseRole = typeof ENTERPRISE_ROLES[number];
-export type Permission = "view:analytics" | "view:quote" | "view:exceptions" | "manage:exceptions" | "manage:controls" | "approve:changes" | "view:audit" | "manage:users" | "run:scenario";
+export type Permission = "view:analytics" | "view:quote" | "view:exceptions" | "manage:exceptions" | "manage:ingestion" | "manage:controls" | "approve:changes" | "view:audit" | "manage:users" | "run:scenario";
 
 const ROLE_PERMISSIONS: Record<EnterpriseRole, readonly Permission[]> = {
   Executive: ["view:analytics", "view:quote", "view:exceptions", "run:scenario"],
-  "CPQ Analyst": ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "run:scenario"],
-  "Sales Operations": ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "run:scenario"],
-  Pricing: ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:controls", "run:scenario"],
+  "CPQ Analyst": ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:ingestion", "run:scenario"],
+  "Sales Operations": ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:ingestion", "run:scenario"],
+  Pricing: ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:ingestion", "manage:controls", "run:scenario"],
   Approver: ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "approve:changes"],
   "Control Owner": ["view:analytics", "view:quote", "view:exceptions", "manage:controls", "approve:changes", "run:scenario"],
-  Administrator: ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:controls", "approve:changes", "view:audit", "manage:users", "run:scenario"],
+  Administrator: ["view:analytics", "view:quote", "view:exceptions", "manage:exceptions", "manage:ingestion", "manage:controls", "approve:changes", "view:audit", "manage:users", "run:scenario"],
   Auditor: ["view:analytics", "view:quote", "view:exceptions", "view:audit"],
 };
 

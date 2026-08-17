@@ -136,3 +136,19 @@
 - [x] Compare attached Phase 4 brief against the current Phase 3/Phase 4 implementation and master production capability checklist without modifying application code
 - [x] Produce a complete GREEN/YELLOW/RED capability gap matrix with conflicts, partials, newly required items, evidence, tests, and external dependencies
 - [x] Deliver the comparison report and preserve the master checklist as the source of truth
+
+## Phase 4 implementation
+- [x] Add authenticated E2E testing foundation for admin, analyst/read-only, forbidden, and allowed flows
+- [x] Add reproducible concurrency and duplicate-mutation tests
+- [x] Harden relational schema with safe indexes, uniqueness, and transaction/concurrency protections
+- [x] Harden ingestion with explicit failure taxonomy, replay/checkpoint semantics, and metrics
+- [x] Add meaningful CI lint, dependency, secret, and container security gates
+- [x] Run full validation and update the complete master capability matrix and production-readiness delta
+- [x] Save the Phase 4 checkpoint and deliver the implementation report
+
+## Phase 4 residual prerequisites
+- [ ] Execute Playwright admin and auditor suites with approved synthetic authenticated session-state files
+- [ ] Run ephemeral-database concurrent exception/control/ingestion mutation tests
+- [ ] Remediate or formally risk-accept the 81 production-path dependency vulnerabilities (including 21 high and 1 critical)
+- [ ] Execute hosted Gitleaks and Trivy scans and review findings
+- [ ] Run sustained API, database, ingestion, and soak benchmarks

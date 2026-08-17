@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { RateLimiter } from "./production/rate-limit";
-import { canIngestionTransition, createIngestionJob, retryOrFail, transitionIngestion } from "./production/ingestion";
+import { advanceCheckpoint, canIngestionTransition, classifyIngestionFailure, createIngestionJob, replayFailedJob, retryOrFail, transitionIngestion } from "./production/ingestion";
 import { canControlTransition, createNextControlVersion, transitionControl } from "./production/control-governance";
 import { authorizedGrounding, refuseUnauthorized, safeTelemetry, validateAiOutput } from "./production/ai-governance";
 import { MetricsRegistry } from "./production/observability";
 import { auditEventForTransition, transitionException } from "./production/workflow";
+import { CircuitBreaker, TimeoutError, exponentialBackoff, withTimeout } from "./production/reliability";
 import { generateQuotes, getKpis } from "./cpq-engine";
 
 describe("Phase 3 hardening contracts", () => {
@@ -24,6 +25,10 @@ describe("Phase 3 hardening contracts", () => {
     expect(retryOrFail(processing, "temporary").state).toBe("RETRYING");
     const retried = retryOrFail(processing, "temporary");
     expect(retryOrFail({ ...retried, state: "PROCESSING" }, "permanent").state).toBe("FAILED");
+    expect(classifyIngestionFailure({ kind: "NON_RETRYABLE", code: "SCHEMA_INVALID", message: "bad" })).toBe("NON_RETRYABLE");
+    const completed = transitionIngestion({ ...processing, state: "PROCESSING" }, "COMPLETED");
+    expect(advanceCheckpoint(completed, "cp-2").sourceCheckpoint).toBe("cp-2");
+    expect(replayFailedJob({ ...completed, state: "FAILED" }).state).toBe("RETRYING");
   });
 
   it("prevents silent active control mutation and enforces approval before activation", () => {
@@ -60,6 +65,25 @@ describe("Phase 3 hardening contracts", () => {
     const event = auditEventForTransition(transition);
     expect(event.action).toBe("OPEN_TO_TRIAGED");
     expect(Object.isFrozen(event)).toBe(true);
+  });
+
+  it("bounds concurrent requests and preserves deterministic ingestion identity", async () => {
+    const limiter = new RateLimiter({ default: { windowMs: 1_000, max: 10 } });
+    const decisions = await Promise.all(Array.from({ length: 100 }, (_, index) => Promise.resolve(limiter.take("concurrent-user", "default", index))));
+    expect(decisions.filter((decision) => decision.allowed)).toHaveLength(10);
+    const keys = await Promise.all(Array.from({ length: 50 }, () => Promise.resolve(createIngestionJob({ source: "synthetic", mode: "incremental", idempotencyKey: "concurrent-replay-key" }).runId)));
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it("provides bounded timeout, backoff, and circuit-breaker contracts", async () => {
+    await expect(withTimeout("slow-op", new Promise((resolve) => setTimeout(resolve, 20)), 1)).rejects.toBeInstanceOf(TimeoutError);
+    expect(exponentialBackoff(0, 100, 1_000)).toBe(100);
+    expect(exponentialBackoff(5, 100, 1_000)).toBe(1_000);
+    const breaker = new CircuitBreaker(2, 60_000);
+    breaker.recordFailure(); breaker.recordFailure();
+    expect(breaker.canRequest()).toBe(false);
+    breaker.recordSuccess();
+    expect(breaker.canRequest()).toBe(true);
   });
 
   it("records structured metrics", () => {

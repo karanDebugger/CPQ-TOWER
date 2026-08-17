@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+
+const role = process.env.E2E_ROLE ?? "analyst";
+
+test.describe("authenticated synthetic CPQ Control Tower", () => {
+  test("loads the dashboard with explicit synthetic scope and KPI denominator", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByText("SYNTHETIC DATA")).toBeVisible();
+    await expect(page.getByText(/10,000 total records/)).toBeVisible();
+    await expect(page.getByText(/Active KPI scope: 76 records/)).toBeVisible();
+  });
+
+  test("preserves role-aware control navigation contract", async ({ page }) => {
+    await page.goto("/");
+    const controls = page.getByRole("button", { name: "Control rules" });
+    if (role === "admin") await expect(controls).toBeVisible();
+    else await expect(controls).toHaveCount(0);
+  });
+
+  test("supports explorer navigation and server-side pagination surface", async ({
+    page,
+  }) => {
+    await page.goto("/?view=explorer");
+    await expect(
+      page.getByRole("heading", { name: "Quote explorer" })
+    ).toBeVisible();
+    await expect(page.getByText(/records in view/)).toBeVisible();
+  });
+
+  test("allows an authorized synthetic exception transition", async ({
+    page,
+  }) => {
+    test.skip(role !== "admin");
+    const response = await page.request.post(
+      "/api/trpc/production.exceptionTransition",
+      {
+        data: {
+          json: {
+            externalId: `e2e-${Date.now()}`,
+            quoteId: "Q-000001",
+            from: "OPEN",
+            to: "TRIAGED",
+            reason: "E2E synthetic authorization check",
+            correlationId: `e2e-${Date.now()}-correlation`,
+          },
+        },
+      }
+    );
+    expect(response.ok()).toBeTruthy();
+    const body = await response.json();
+    expect(body.result?.data?.json?.persisted).toBeDefined();
+  });
+
+  test("rejects an unauthorized synthetic exception transition", async ({
+    page,
+  }) => {
+    test.skip(role !== "auditor");
+    const response = await page.request.post(
+      "/api/trpc/production.exceptionTransition",
+      {
+        data: {
+          json: {
+            externalId: `e2e-${Date.now()}`,
+            quoteId: "Q-000001",
+            from: "OPEN",
+            to: "TRIAGED",
+            reason: "E2E synthetic authorization check",
+            correlationId: `e2e-${Date.now()}-correlation`,
+          },
+        },
+      }
+    );
+    expect(response.ok()).toBeTruthy();
+    const body = await response.json();
+    expect(body.error?.json?.data?.code ?? body.error?.data?.code).toBe(
+      "FORBIDDEN"
+    );
+  });
+});

@@ -21,6 +21,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: pnpm test:concurrency
+      - run: pnpm lint
       - run: pnpm check
       - run: pnpm build
       - run: pnpm audit --audit-level high

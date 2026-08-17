@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
+import { boolean, decimal, index, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -53,7 +53,11 @@ export const syntheticQuotes = mysqlTable("synthetic_quotes", {
   requestedDate: timestamp("requestedDate").notNull(),
   promisedDate: timestamp("promisedDate").notNull(),
   actualDate: timestamp("actualDate"),
-});
+}, (table) => ({
+  createdAtIdx: index("synthetic_quotes_created_at_idx").on(table.createdAt),
+  scopeIdx: index("synthetic_quotes_scope_idx").on(table.productFamily, table.channel, table.region, table.quoteType),
+  statusIdx: index("synthetic_quotes_status_idx").on(table.quoteStatus, table.orderStatus),
+}));
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
@@ -71,7 +75,10 @@ export const exceptions = mysqlTable("exceptions", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   resolvedAt: timestamp("resolvedAt"),
-});
+}, (table) => ({
+  quoteStateIdx: index("exceptions_quote_state_idx").on(table.quoteId, table.state),
+  updatedAtIdx: index("exceptions_updated_at_idx").on(table.updatedAt),
+}));
 
 export const auditEvents = mysqlTable("audit_events", {
   id: int("id").autoincrement().primaryKey(),
