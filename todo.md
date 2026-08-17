@@ -172,3 +172,10 @@
 - [x] Read and map the new attachment against the frozen Phase 4 implementation and master capability checklist
 - [x] Classify implemented, partial, blocked/external, conflicting, and newly required items without changing application code
 - [x] Deliver the evidence-based comparison report and preserve the frozen implementation boundary
+
+## New execution brief incorporation
+- [x] Read and classify the new attachment against the frozen Phase 4/Phase 5 baseline and master capability checklist
+- [x] Define the minimal source-supported implementation scope and document intentional deferrals
+- [x] Implement only the justified execution-brief capabilities without rewriting stable functionality
+- [x] Add or update tests and documentation for implemented capabilities
+- [ ] Run validation, save the execution-brief checkpoint, and deliver the implementation report

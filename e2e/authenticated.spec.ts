@@ -59,6 +59,68 @@ test.describe("authenticated synthetic CPQ Control Tower", () => {
     expect(body.result?.data?.json?.persisted).toBeDefined();
   });
 
+  test("allows an authorized synthetic control-version mutation", async ({
+    page,
+  }) => {
+    test.skip(syntheticUser.expectedExceptionMutation !== "allowed");
+    const response = await page.request.post(
+      "/api/trpc/production.controlVersionPersist",
+      {
+        data: {
+          json: {
+            controlId: "E2E-CONTROL",
+            versionId: `E2E-CONTROL-v-${Date.now()}`,
+            version: 1,
+            lifecycle: "DRAFT",
+            definition: "synthetic field is present",
+            threshold: null,
+            severity: "Warning",
+            owner: "synthetic-admin",
+            rationale: "E2E synthetic authorization check",
+            effectiveAt: null,
+            reviewAt: null,
+            approvedAt: null,
+            approvedBy: null,
+          },
+        },
+      }
+    );
+    expect(response.ok()).toBeTruthy();
+  });
+
+  test("rejects an unauthorized synthetic control-version mutation", async ({
+    page,
+  }) => {
+    test.skip(syntheticUser.expectedExceptionMutation !== "forbidden");
+    const response = await page.request.post(
+      "/api/trpc/production.controlVersionPersist",
+      {
+        data: {
+          json: {
+            controlId: "E2E-CONTROL",
+            versionId: `E2E-CONTROL-v-${Date.now()}`,
+            version: 1,
+            lifecycle: "DRAFT",
+            definition: "synthetic field is present",
+            threshold: null,
+            severity: "Warning",
+            owner: "synthetic-auditor",
+            rationale: "E2E synthetic authorization check",
+            effectiveAt: null,
+            reviewAt: null,
+            approvedAt: null,
+            approvedBy: null,
+          },
+        },
+      }
+    );
+    expect(response.ok()).toBeTruthy();
+    const body = await response.json();
+    expect(body.error?.json?.data?.code ?? body.error?.data?.code).toBe(
+      "FORBIDDEN"
+    );
+  });
+
   test("rejects an unauthorized synthetic exception transition", async ({
     page,
   }) => {

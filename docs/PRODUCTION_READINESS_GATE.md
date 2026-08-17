@@ -7,7 +7,7 @@
 
 ## Gate decision
 
-The current CPQ Control Tower is **demo-ready within the synthetic PoC boundary**, but it is **not production-ready and not production-certified**. Stable Phase 4 functionality is frozen. The remaining five prerequisites are explicitly classified as **BLOCKED / PENDING EXTERNAL ENVIRONMENT** or **REQUIRES SECURITY/INFRASTRUCTURE DECISION**; none is represented as a passed validation.
+The current CPQ Control Tower is **demo-ready within the synthetic PoC boundary**, but it is **not production-ready and not production-certified**. The Phase 5 incremental matrix is maintained in [`PHASE_5_CAPABILITY_MATRIX.md`](./PHASE_5_CAPABILITY_MATRIX.md) using the exact statuses **GREEN, YELLOW, RED, BLOCKED, EXTERNAL, and DEFERRED**. Stable Phase 4 functionality is frozen. The remaining five prerequisites are explicitly classified as **BLOCKED / PENDING EXTERNAL ENVIRONMENT** or **REQUIRES SECURITY/INFRASTRUCTURE DECISION**; none is represented as a passed validation.
 
 > The complete Production Capability Master Checklist remains the source of truth. This gate report is a status interpretation of that checklist, not a replacement for it. [1]
 
@@ -24,7 +24,7 @@ These capabilities have concrete implementation evidence and local regression ev
 | AI | Permission-aware grounding, deterministic fallback, prompt/model metadata, append-only telemetry contract | AI governance tests and fallback behavior are covered locally. | GREEN within PoC |
 | Reliability | Timeout, retry, exponential backoff, circuit breaker, checkpoint/replay contracts | Reliability contract tests pass without invoking external services. | GREEN within PoC |
 | DevOps | CI workflow, scoped lint, TypeScript check, build, dependency audit artifact, Gitleaks and Trivy configuration | CI definitions are present; local Gitleaks completed with no leaks. | GREEN/YELLOW |
-| Testing | 39 Vitest tests, deterministic mutation ledger, local 400-request health/readiness threshold harness | Latest local validation: 39 tests passed; local load passed with 0% errors and 21.92ms p95. | GREEN within PoC |
+| Testing | 43 Vitest tests, deterministic mutation ledger, local 400-request health/readiness threshold harness | Latest local validation: 43 tests passed, TypeScript/lint/build passed; local load passed with 0% errors and 21.34ms p95. | GREEN within PoC |
 | Frontend | Dashboard scope labels, Explorer pagination, role-aware navigation, exception surfaces, methodology/boundary labels | Desktop preview and existing responsive verification completed; no production claims in UI. | GREEN within PoC |
 
 ## B. IMPLEMENTED BUT REQUIRES EXTERNAL VALIDATION
@@ -89,5 +89,9 @@ The stable Phase 4 implementation is frozen at the associated checkpoint. No add
 [2]: ./DEPENDENCY_SECURITY_INVENTORY.md "Dependency security inventory"
 [3]: ./PHASE_4_EXTERNAL_VALIDATION_RUNBOOK.md "Phase 4 external validation runbook"
 [4]: ./PRODUCTION_READINESS_SCORECARD.md "Production-readiness scorecard"
+[7]: ./PHASE_5_CAPABILITY_MATRIX.md "Phase 5 capability matrix"
+[8]: ./PHASE_5_IMPLEMENTATION_MAP.md "Phase 5 implementation map"
+[9]: ./PHASE_5_BACKUP_RESTORE_RUNBOOK.md "Phase 5 backup and restore runbook"
+[10]: ./PHASE_5_DEPLOYMENT_ROLLBACK_RUNBOOK.md "Phase 5 deployment and rollback runbook"
 [5]: https://pnpm.io/cli/audit "pnpm audit documentation"
 [6]: https://playwright.dev/docs/auth "Playwright authentication guidance"
