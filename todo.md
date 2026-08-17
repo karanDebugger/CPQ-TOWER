@@ -197,3 +197,15 @@
 - [x] Verify dependency, Gitleaks, Trivy, and soak-gate artifacts without suppressing unresolved findings
 - [x] Reconcile Phase 7 validation evidence and readiness status
 - [x] Save the approved Phase 7 validation checkpoint and deliver the status handoff
+
+## Phase 8 production capability implementation
+- [x] Inspect the frozen Phase 7 implementation and classify Phase 8 capabilities as GREEN, locally achievable, EXTERNAL/BLOCKED, or DEFERRED
+- [x] Implement the concise Phase 8 plan using existing adapter, control, reliability, observability, and UI abstractions
+- [x] Add focused regression tests for every Phase 8 code change
+- [x] Improve the running UI with production-readiness visibility, role-aware states, error/empty/loading behavior, and accessible interaction where gaps are confirmed
+- [x] Run the complete available validation suite and reconcile the master capability checklist
+- [x] Save the Phase 8 checkpoint and deliver the implementation report
+
+## Phase 8 UI regression coverage
+- [x] Add testable contracts for dashboard shortcut navigation, quote-page reset, empty-state behavior, and keyboard quote-row activation
+- [x] Rerun the full validation suite and update the Phase 8 evidence with the revised test count

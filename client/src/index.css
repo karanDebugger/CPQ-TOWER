@@ -68,3 +68,10 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
 
 .lineage-list { display: grid; gap: 8px; }.lineage-row { display: grid; grid-template-columns: 1.2fr 1.4fr 1.4fr 1fr; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #edf0f4; font-size: 11px; }.lineage-row div { display: grid; gap: 4px; }.lineage-row div span, .lineage-row > span { color: #748096; line-height: 1.35; }.lineage-row strong { color: #21324d; }.lineage-card { margin-top: 14px; }
 @media (max-width: 800px) { .lineage-row { grid-template-columns: 1fr; gap: 5px; } }
+
+.readiness-badge { border: 1px solid #f0d6a0; border-radius: 5px; padding: 7px 9px; font-size: 9px; letter-spacing: .05em; font-weight: 700; background: #fff8eb; color: #9a6b22; display: inline-flex; align-items: center; gap: 6px; cursor: help; }
+.empty-state { min-height: 180px; display: grid; place-items: center; align-content: center; gap: 8px; color: #7d8b9d; font-size: 12px; padding: 28px; text-align: center; }
+.empty-state svg { color: #96a8ba; }
+.empty-state strong { color: #425a73; font-size: 13px; }
+.data-table tbody tr:focus-visible { outline: 2px solid #3b82c4; outline-offset: -2px; background: #f5f9fc; }
+@media (max-width: 920px) { .topbar-actions { gap: 7px; flex-wrap: wrap; justify-content: flex-end; } .readiness-badge { display: none; } }

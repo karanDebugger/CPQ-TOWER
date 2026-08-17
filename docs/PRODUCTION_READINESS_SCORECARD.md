@@ -28,3 +28,7 @@ This scorecard reflects the frozen Phase 4 implementation and its external-valid
 ## Overall status
 
 The application is **DEMO-READY with production-oriented architecture seams** and has completed the meaningful synthetic-only Phase 3 hardening increments. It is **not production deployed, not production certified, and not a substitute for security, data-governance, infrastructure, or Pentair system-integration review**. The dataset, KPI outputs, business case, pilot results, and AI answers remain synthetic or modelled.
+
+## Phase 8 delta
+
+Phase 8 delivered a small running-application increment: explicit `DEMO-READY / NO-GO` visibility with synthetic-only tooltip, actionable dashboard shortcuts, filter-driven pagination reset, keyboard-reachable quote rows, focus styling, and an explicit empty state. The final local run passed **50 Vitest tests**, TypeScript, scoped lint, production build, and a 400-request health/readiness load at 0% errors and **27.51ms p95**. The dependency audit remains **RED** with 48 findings, including 6 high and 1 critical. Authenticated E2E, isolated-database concurrency, hosted Trivy, security-owner disposition, sustained production-like soak, backup/restore, centralized observability, enterprise identity, and formal security review remain **BLOCKED / EXTERNAL / RED / DEFERRED**. The readiness decision remains **NO-GO / NOT PRODUCTION CERTIFIED**.
