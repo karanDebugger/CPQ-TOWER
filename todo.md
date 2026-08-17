@@ -304,3 +304,11 @@
 - [x] Add deterministic regression coverage for valid/invalid configurations, reset, handoff, audit, and AI non-mutation
 - [x] Run Vitest, TypeScript, scoped lint, production build, visual verification, and local health/readiness validation
 - [x] Update Configure/readiness artifacts, save a checkpoint, and report remaining limitations
+
+## End-to-end Configure → Quote → Approval → Order execution brief
+- [x] Inspect current Configure, quote, exception, authorization, and order-related contracts
+- [x] Define the synthetic CPQ journey model, pricing trace, quote states, approval rules, and order handoff contract
+- [x] Implement the connected Configure → Quote → Approval → Order workflow without weakening stable functionality
+- [x] Add deterministic end-to-end flow tests and preserve existing dashboard/control regressions
+- [x] Run Vitest, TypeScript, scoped lint, production build, visual verification, and local health/readiness validation
+- [x] Update CPQ journey/readiness artifacts, save a checkpoint, and report remaining limitations
