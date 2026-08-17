@@ -147,11 +147,11 @@
 - [x] Save the Phase 4 checkpoint and deliver the implementation report
 
 ## Phase 4 residual prerequisites
-- [ ] Execute Playwright admin and auditor suites with approved synthetic authenticated session-state files
-- [ ] Run ephemeral-database concurrent exception/control/ingestion mutation tests
-- [ ] Remediate or formally risk-accept the remaining 48 production-path dependency vulnerabilities (including 6 high and 1 critical)
-- [ ] Execute hosted Gitleaks and Trivy scans and review findings
-- [ ] Run sustained API, database, ingestion, and soak benchmarks
+- [ ] Execute Playwright admin and auditor suites with approved synthetic authenticated session-state files — BLOCKED/EXTERNAL; CI-ready fail-closed wrapper documented
+- [ ] Run ephemeral-database concurrent exception/control/ingestion mutation tests — BLOCKED/EXTERNAL; CI-ready wrapper documented
+- [ ] Remediate or formally risk-accept the remaining 48 production-path dependency vulnerabilities (including 6 high and 1 critical) — RED/EXTERNAL; inventory and remediation policy documented, no findings suppressed
+- [ ] Execute hosted Gitleaks and Trivy scans and review findings — BLOCKED/EXTERNAL; CI-ready gates documented, local Gitleaks evidence retained, Trivy hosted execution pending
+- [ ] Run sustained API, database, ingestion, and soak benchmarks — BLOCKED/EXTERNAL; local 400-request smoke harness passed and sustained-run wrapper documented
 
 ## Phase 4 continuation
 - [x] Add a reproducible local synthetic load/soak harness with explicit thresholds and report output
