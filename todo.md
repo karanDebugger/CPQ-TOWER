@@ -217,3 +217,14 @@
 - [x] Add deterministic regression coverage for every Phase 9 behavior implemented
 - [x] Run TypeScript, tests, scoped lint, production build, local health/readiness validation, and visual verification
 - [x] Update Phase 9 capability/readiness artifacts and save the checkpoint
+
+## Phase 10 local capability implementation
+- [x] Inspect the Phase 9 checkpoint and classify Phase 10 capabilities as already working, locally achievable, EXTERNAL/BLOCKED, or DEFERRED
+- [x] Define and document the highest-value locally verifiable Phase 10 scope
+- [x] Implement context-preserving dashboard/explorer/Pareto drill-down, governance visibility, UX state/accessibility fixes, and useful local reliability preparation where confirmed gaps exist
+- [x] Add deterministic Phase 10 regression coverage and regressions for prior Phase 8/9 behavior
+- [x] Run TypeScript, all tests, scoped lint, production build, visual verification, and local health/readiness validation
+- [x] Update Phase 10 readiness artifacts and save the checkpoint
+
+## Phase 10 prior-behavior regression refinement
+- [x] Add explicit Phase 8/9 regression cases for the new Explorer context/reset flow and rerun the full suite

@@ -40,3 +40,11 @@ Phase 9 added actionable KPI-card drill-down, server-backed Explorer sorting for
 ## Phase 9 refinement update
 
 Phase 9 now includes Pareto category-to-Explorer drill-down, explicit diagnostic/modelled/non-causal Decision Support wording, a visible Controls governance-trace context, and an explicit deterministic offline-fallback boundary in AI Assistant. The refined validation suite passed **55 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors and **25.99ms p95**. The status remains **DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED**; dependency findings and all environment-gated production prerequisites remain RED/BLOCKED/EXTERNAL/DEFERRED.
+
+## Phase 10 delta
+
+Phase 10 added visible active search/filter context, Pareto drill-down origin, and a full Explorer reset action that clears context and returns to page one. The synthetic-only boundary, existing controls/audit contracts, deterministic AI fallback, and fail-closed external gates were preserved. Local validation passed with **58 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests at 0% errors and **22.13ms p95**. Status remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**; dependency findings and environment-gated prerequisites remain RED/BLOCKED/EXTERNAL/DEFERRED.
+
+## Phase 10 refinement update
+
+Phase 10 added active search/filter context, Pareto drill-down origin, a full Explorer reset action, and explicit regression coverage in the Phase 8 and Phase 9 suites for affected pagination, keyboard, Pareto, and sorting behavior. Final local validation passed **60 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors and **30.67ms p95**. Status remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**; the dependency inventory and all environment-gated production prerequisites remain RED/BLOCKED/EXTERNAL/DEFERRED.

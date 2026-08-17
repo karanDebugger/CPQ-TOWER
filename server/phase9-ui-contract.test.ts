@@ -28,4 +28,9 @@ describe("Phase 9 UI behavior contracts", () => {
   it("resets Explorer pagination after sorting", () => {
     expect(getExplorerPageAfterSort()).toBe(1);
   });
+
+  it("keeps Pareto origin routing stable for Explorer context", () => {
+    expect(getParetoExplorerFilter("Approval")).toEqual({ view: "explorer", exceptionType: "Approval" });
+    expect(toggleSort("risk", "risk", "asc")).toEqual({ sort: "risk", direction: "desc" });
+  });
 });

@@ -33,4 +33,9 @@ describe("Phase 8 readiness UI contract", () => {
     expect(isQuoteRowActivationKey(" ")).toBe(true);
     expect(isQuoteRowActivationKey("Escape")).toBe(false);
   });
+
+  it("keeps context-reset navigation compatible with query-change pagination rules", () => {
+    expect(shouldResetQuotePage("exceptionType=Pricing", "")).toBe(true);
+    expect(shouldResetQuotePage("", "")).toBe(false);
+  });
 });
