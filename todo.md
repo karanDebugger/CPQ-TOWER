@@ -290,3 +290,9 @@
 - [x] Implement the capability and focused regression coverage without weakening existing boundaries
 - [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
 - [x] Update readiness artifacts and save the next implementation checkpoint
+
+## Phase 15 quote evidence contract refinement
+- [x] Inspect the Phase 14 evidence contract and identify a narrow regression gap
+- [x] Define and implement a testable presentation contract for quote evidence
+- [x] Add focused regression coverage without weakening synthetic-only or permission boundaries
+- [x] Run validation, reconcile artifacts, and save the next checkpoint
