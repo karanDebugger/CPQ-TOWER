@@ -83,3 +83,14 @@ it("exposes Phase 2 decision-support evidence and a reproducible scenario", asyn
   expect(scenario.label).toContain("SIMULATED");
   expect(scenario.baseline.totalQuotes).toBeGreaterThan(0);
 });
+
+
+it("enforces authentication and permission at the production API boundary", async () => {
+  const unauthenticated = appRouter.createCaller(createContext());
+  await expect(unauthenticated.production.readiness()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  const authenticated = appRouter.createCaller({ user: { id: 1, openId: "phase3-user", email: "user@example.com", name: "Phase 3 User", loginMethod: "test", role: "user", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] });
+  const status = await authenticated.production.readiness();
+  expect(status.permissionsBoundary).toBe("API-enforced");
+  const adapter = await authenticated.production.adapterPreview();
+  expect(adapter.status).toBe("SUCCEEDED");
+});

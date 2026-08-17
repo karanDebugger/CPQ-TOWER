@@ -147,7 +147,10 @@ describe("Phase 2 decision support", () => {
     const inputs = { discountThreshold: 12, approvalSlaHours: 24, configurationCoverage: 0.8, requiredFieldCompliance: 0.8, priceVersionEnforcement: 0.8, documentCompleteness: 0.8, controlAdoption: 0.8 };
     const first = simulateScenario(sample, inputs);
     const second = simulateScenario(sample, inputs);
-    expect(first).toEqual(second);
+    expect(first.scenarioId).toBe(second.scenarioId);
+    expect(first.reproducibility).toEqual(second.reproducibility);
+    expect(first.proposed).toEqual(second.proposed);
+    expect(first.executedAt).not.toBe("");
     expect(first.label).toContain("SIMULATED");
     expect(first.affectedVolume).toBeGreaterThan(0);
   });

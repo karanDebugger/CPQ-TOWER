@@ -1,17 +1,22 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { permissionProcedure, publicProcedure, router } from "./_core/trpc";
 import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, simulateScenario } from "./cpq-engine";
 import { invokeLLM } from "./_core/llm";
 import { PILOT_SCOPE, RULE_DEFINITIONS } from "@shared/cpq";
 import { z } from "zod";
+import { SyntheticAdapter, validateCanonicalQuotes } from "./production/adapters";
 
 const quotes = generateQuotes(10000, 42);
 const scopeQuotes = quotes.filter((row) => row.productFamily === PILOT_SCOPE.productFamily && row.channel === PILOT_SCOPE.channel && row.region === PILOT_SCOPE.region && row.quoteType === PILOT_SCOPE.quoteType);
 
 export const appRouter = router({
   system: systemRouter,
+  production: router({
+    readiness: permissionProcedure("view:analytics").query(({ ctx }) => ({ ok: true, enterpriseRole: ctx.user.role === "admin" ? "Administrator" : "CPQ Analyst", permissionsBoundary: "API-enforced", syntheticOnly: true })),
+    adapterPreview: permissionProcedure("view:analytics").query(async () => { const rows = await new SyntheticAdapter(100, 42).fetch("batch"); return validateCanonicalQuotes(rows, "preview"); }),
+  }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

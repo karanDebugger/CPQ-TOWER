@@ -59,3 +59,45 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type SyntheticQuoteRow = typeof syntheticQuotes.$inferSelect;
 export type InsertSyntheticQuote = typeof syntheticQuotes.$inferInsert;
+
+export const exceptions = mysqlTable("exceptions", {
+  id: int("id").autoincrement().primaryKey(),
+  externalId: varchar("externalId", { length: 64 }).notNull().unique(),
+  quoteId: varchar("quoteId", { length: 32 }).notNull(),
+  state: mysqlEnum("state", ["OPEN", "TRIAGED", "ASSIGNED", "IN_REVIEW", "ACTION_REQUIRED", "RESOLVED", "CLOSED"]).default("OPEN").notNull(),
+  priority: varchar("priority", { length: 8 }).default("P2").notNull(),
+  owner: varchar("owner", { length: 128 }),
+  reason: text("reason"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  resolvedAt: timestamp("resolvedAt"),
+});
+
+export const auditEvents = mysqlTable("audit_events", {
+  id: int("id").autoincrement().primaryKey(),
+  entityType: varchar("entityType", { length: 64 }).notNull(),
+  entityId: varchar("entityId", { length: 128 }).notNull(),
+  action: varchar("action", { length: 128 }).notNull(),
+  actorId: varchar("actorId", { length: 128 }).notNull(),
+  previousState: varchar("previousState", { length: 64 }),
+  newState: varchar("newState", { length: 64 }),
+  reason: text("reason"),
+  correlationId: varchar("correlationId", { length: 128 }).notNull(),
+  occurredAt: timestamp("occurredAt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const scenarioRuns = mysqlTable("scenario_runs", {
+  id: int("id").autoincrement().primaryKey(),
+  scenarioId: varchar("scenarioId", { length: 128 }).notNull().unique(),
+  createdBy: varchar("createdBy", { length: 128 }).notNull(),
+  calculationVersion: varchar("calculationVersion", { length: 32 }).notNull(),
+  assumptions: text("assumptions").notNull(),
+  outputs: text("outputs").notNull(),
+  executedAt: timestamp("executedAt").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Exception = typeof exceptions.$inferSelect;
+export type AuditEvent = typeof auditEvents.$inferSelect;
+export type ScenarioRun = typeof scenarioRuns.$inferSelect;

@@ -91,3 +91,11 @@
 - [x] Add or update tests and documentation for the selected changes
 - [x] Run tests, TypeScript validation, production build, and affected-screen verification
 - [x] Save the Phase 2 checkpoint and deliver the comparison and implementation report
+
+## New execution brief
+- [x] Read and map the latest execution brief against the current Phase 2 application
+- [x] Prioritize the brief and document the minimal implementation scope
+- [x] Implement the justified execution-brief capabilities incrementally
+- [x] Add or update tests and documentation for the new capabilities
+- [x] Run tests, TypeScript validation, production build, and responsive verification
+- [x] Save the execution-brief checkpoint and deliver the implementation report

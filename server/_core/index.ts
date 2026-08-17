@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
+import { randomUUID } from "crypto";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
@@ -34,6 +35,9 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.use((req, res, next) => { const requestId = req.header("x-request-id") || randomUUID(); res.setHeader("x-request-id", requestId); res.setHeader("x-content-type-options", "nosniff"); res.setHeader("x-frame-options", "SAMEORIGIN"); res.setHeader("referrer-policy", "no-referrer"); next(); });
+  app.get("/healthz", (_req, res) => res.status(200).json({ ok: true, service: "cpq-control-tower", mode: process.env.NODE_ENV || "development", timestamp: new Date().toISOString() }));
+  app.get("/readyz", (_req, res) => res.status(200).json({ ok: true, databaseConfigured: Boolean(process.env.DATABASE_URL), syntheticAdapter: true, optionalLlm: process.env.CPQ_ENABLE_LLM === "true" }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   // tRPC API

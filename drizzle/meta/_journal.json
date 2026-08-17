@@ -15,6 +15,13 @@
       "when": 1786947307990,
       "tag": "0001_tough_scourge",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1786950660360,
+      "tag": "0002_brave_lethal_legion",
+      "breakpoints": true
     }
   ]
 }
