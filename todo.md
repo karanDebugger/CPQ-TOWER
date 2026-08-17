@@ -78,3 +78,8 @@
 - [x] Save a new post-audit checkpoint and deliver the final audit report
 
 - [x] Add direct URL view selection for auditable Explorer and Exception Center verification
+
+## Final presentation validation
+- [x] Audit the 10,000 synthetic-record versus 76 scoped-KPI distinction and all affected dashboard labels
+- [x] Add only necessary explanatory presentation clarification without changing calculations
+- [x] Run tests, TypeScript validation, production build, and final consistency verification

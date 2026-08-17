@@ -60,3 +60,5 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
 
 .date-filters, .filter-selects { display: flex; flex-wrap: wrap; gap: 6px; }.date-filters label { display: grid; gap: 3px; color: #8390a1; font-size: 9px; }.date-filters input, .filter-selects select, .queue-actions select { height: 30px; border: 1px solid #dbe3eb; border-radius: 6px; padding: 0 7px; color: #51647b; background: #fff; font-size: 10px; }.exception-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; color: #8794a4; font-size: 9px; }.exception-meta b { display: block; color: #51647b; font-size: 9px; margin-top: 3px; }.queue-actions { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 560px) { .date-filters, .filter-selects { width: 100%; }.date-filters input, .filter-selects select { max-width: 100%; }.exception-meta { grid-template-columns: 1fr 1fr; } }
+
+.scope-card small { display: block; margin-top: 5px; color: #a9c9dc; font-size: 10px; }.scope-explainer { display: block; margin-top: 10px; color: rgba(255,255,255,.72); font-size: 11px; line-height: 1.45; }
