@@ -131,3 +131,8 @@
 - [x] Add workflow transition and immutable audit contract regression tests
 - [x] Add final lifecycle/performance validation evidence and update readiness report
 - [x] Run final build, visual verification, and save the hardened checkpoint
+
+## Phase 4 attached-material comparison
+- [x] Compare attached Phase 4 brief against the current Phase 3/Phase 4 implementation and master production capability checklist without modifying application code
+- [x] Produce a complete GREEN/YELLOW/RED capability gap matrix with conflicts, partials, newly required items, evidence, tests, and external dependencies
+- [x] Deliver the comparison report and preserve the master checklist as the source of truth
