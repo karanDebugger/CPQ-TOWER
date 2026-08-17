@@ -275,3 +275,11 @@
 - [x] Add authorization, grounding, telemetry, and regression coverage
 - [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
 - [x] Update readiness artifacts and save the implementation checkpoint
+
+## Next implementation brief — AI evidence presentation
+- [x] Inspect the existing AI Assistant UI and response contract
+- [x] Define the minimal accessible evidence-presentation scope
+- [x] Surface configuration evidence citations and deterministic loading/error/empty states in the Assistant UI
+- [x] Add regression coverage for evidence presentation and synthetic/NO-GO labeling
+- [x] Run TypeScript, all tests, lint, production build, visual verification, and local health/readiness validation
+- [x] Update readiness artifacts and save the implementation checkpoint

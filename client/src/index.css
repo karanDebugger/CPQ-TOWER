@@ -137,3 +137,13 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
 .configure-history-row span, .configure-history-row small { color:var(--muted-foreground); font-size:11px; }
 .configure-history-row > div:last-child { align-items:flex-end; white-space:nowrap; }
 @media (max-width: 620px) { .configure-history-row { align-items:flex-start; flex-direction:column; gap:6px; } .configure-history-row > div:last-child { align-items:flex-start; white-space:normal; } }
+
+/* Phase 12 AI evidence presentation */
+.assistant-evidence { margin-top: 1rem; padding: 1rem; border: 1px solid rgba(32,180,134,.24); border-radius: 14px; background: rgba(240,251,247,.72); }
+.assistant-evidence-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem 0; border-bottom: 1px solid rgba(31,48,73,.08); }
+.assistant-evidence-row:last-of-type { border-bottom: 0; }
+.assistant-evidence-row div { min-width: 0; display: grid; gap: .2rem; }
+.assistant-evidence-row b { color: var(--foreground); font-size: .82rem; }
+.assistant-evidence-row span, .assistant-evidence small { color: var(--muted-foreground); font-size: .72rem; line-height: 1.35; }
+.assistant-error { display: flex; align-items: center; gap: .5rem; margin-top: .85rem; padding: .7rem .85rem; border: 1px solid rgba(223,91,91,.28); border-radius: 10px; background: rgba(255,245,245,.9); color: #a13f3f; font-size: .78rem; }
+@media (max-width: 640px) { .assistant-evidence-row { align-items: flex-start; flex-direction: column; } .assistant-error { align-items: flex-start; flex-wrap: wrap; } }
