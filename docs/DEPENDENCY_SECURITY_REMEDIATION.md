@@ -6,7 +6,7 @@ On 17 August 2026, `pnpm audit --audit-level high` reported **140 vulnerabilitie
 
 ## Implemented controls
 
-The CI workflow runs dependency audit after tests, type checking, build, and the local load threshold. It writes a JSON audit artifact before returning the audit exit code. A local Gitleaks scan completed with **no leaks found**. Trivy remains a required CI action but is not available from the sandbox package sources; its absence is not treated as a pass.
+The CI workflow runs dependency audit after tests, type checking, build, and the local load threshold. It writes a JSON audit artifact before returning the audit exit code. A local Gitleaks scan completed with **no leaks found**. A local Trivy filesystem scan was executed from the official release binary and **failed** on high-severity dependency findings, including vulnerable `@trpc/server` and `axios` paths. The failure is retained as security evidence; it is not converted into a pass.
 
 ## Remediation policy
 
