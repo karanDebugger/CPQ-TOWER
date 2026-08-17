@@ -186,3 +186,7 @@
 - [x] Implement only justified additive changes without rewriting stable functionality
 - [x] Add or update tests and documentation for the additional brief
 - [x] Run validation, save the additional execution-brief checkpoint, and deliver the report
+
+## Phase 7 preparation
+- [x] Create the environment-enabled validation plan and fail-closed execution packets
+- [ ] Execute external validation gates only when approved synthetic session, database, CI scanner, security-owner, and soak environments are available
