@@ -99,3 +99,35 @@
 - [x] Add or update tests and documentation for the new capabilities
 - [x] Run tests, TypeScript validation, production build, and responsive verification
 - [x] Save the execution-brief checkpoint and deliver the implementation report
+
+## Phase 3 comparison request
+- [x] Read the latest attachment and establish comparison points
+- [x] Compare the attachment against the Phase 3 implementation without modifying application code
+- [x] Deliver classified gaps, covered capabilities, and intentional deferrals
+
+## Latest Phase 3 comparison
+- [x] Read the latest attachment and establish comparison points
+- [x] Compare it against the Phase 3 implementation without modifying application code
+- [x] Deliver the classified comparison and intentional deferrals
+
+## Phase 3 production hardening gap closure
+- [x] Audit current code and define hardening workstreams against the latest brief
+- [x] Add persisted ingestion jobs, lifecycle, idempotency, incremental checkpoints, retry/failure visibility, quality results, and lineage persistence
+- [x] Add versioned control governance, lifecycle, approvals, and execution evidence
+- [x] Add transactional exception workflow persistence and immutable audit handling
+- [x] Add configurable endpoint-aware rate limiting and API hardening
+- [x] Add permission-aware AI retrieval, prompt/version metadata, AI telemetry, and evaluation tests
+- [x] Add structured logs, metrics, operational health, and reliability policies
+- [x] Add role-aware frontend, server-side pagination/filtering, and resilient states
+- [x] Add CI/security scanning scaffolding and performance/load tests
+- [x] Run full validation and update production-readiness documentation
+- [x] Save the hardened checkpoint and deliver the implementation report
+
+## Phase 3 hardening continuation
+- [x] Add transactional exception transition persistence with append-only audit event insertion
+- [x] Persist grounded AI telemetry without weakening deterministic fallback behavior
+- [x] Add secure exception transition mutation with manage:exceptions authorization
+- [x] Add role-aware frontend visibility for control administration
+- [x] Add workflow transition and immutable audit contract regression tests
+- [x] Add final lifecycle/performance validation evidence and update readiness report
+- [x] Run final build, visual verification, and save the hardened checkpoint

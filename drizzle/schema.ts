@@ -101,3 +101,108 @@ export const scenarioRuns = mysqlTable("scenario_runs", {
 export type Exception = typeof exceptions.$inferSelect;
 export type AuditEvent = typeof auditEvents.$inferSelect;
 export type ScenarioRun = typeof scenarioRuns.$inferSelect;
+
+export const ingestionJobs = mysqlTable("ingestion_jobs", {
+  id: int("id").autoincrement().primaryKey(),
+  runId: varchar("runId", { length: 128 }).notNull().unique(),
+  source: varchar("source", { length: 64 }).notNull(),
+  mode: mysqlEnum("mode", ["batch", "incremental"]).notNull(),
+  idempotencyKey: varchar("idempotencyKey", { length: 160 }).notNull().unique(),
+  sourceCheckpoint: varchar("sourceCheckpoint", { length: 255 }),
+  state: mysqlEnum("state", ["RECEIVED", "VALIDATING", "VALIDATED", "PROCESSING", "RETRYING", "COMPLETED", "FAILED"]).notNull(),
+  attempt: int("attempt").default(0).notNull(),
+  maxAttempts: int("maxAttempts").default(3).notNull(),
+  received: int("received").default(0).notNull(),
+  accepted: int("accepted").default(0).notNull(),
+  rejected: int("rejected").default(0).notNull(),
+  qualityScore: int("qualityScore"),
+  lineageId: varchar("lineageId", { length: 128 }).notNull(),
+  error: text("error"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const lineageRecords = mysqlTable("lineage_records", {
+  id: int("id").autoincrement().primaryKey(),
+  lineageId: varchar("lineageId", { length: 128 }).notNull().unique(),
+  sourceSystem: varchar("sourceSystem", { length: 128 }).notNull(),
+  extractReference: varchar("extractReference", { length: 255 }).notNull(),
+  mappingVersion: varchar("mappingVersion", { length: 64 }).notNull(),
+  sourceCheckpoint: varchar("sourceCheckpoint", { length: 255 }),
+  rowCount: int("rowCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const qualityReports = mysqlTable("quality_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  runId: varchar("runId", { length: 128 }).notNull(),
+  score: int("score").notNull(),
+  completeness: int("completeness").notNull(),
+  validity: int("validity").notNull(),
+  consistency: int("consistency").notNull(),
+  issueCount: int("issueCount").default(0).notNull(),
+  correctedCount: int("correctedCount").default(0).notNull(),
+  issuesJson: text("issuesJson").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const controlVersions = mysqlTable("control_versions", {
+  id: int("id").autoincrement().primaryKey(),
+  controlId: varchar("controlId", { length: 64 }).notNull(),
+  versionId: varchar("versionId", { length: 128 }).notNull().unique(),
+  version: int("version").notNull(),
+  lifecycle: mysqlEnum("lifecycle", ["DRAFT", "TESTING", "PENDING_APPROVAL", "ACTIVE", "SUSPENDED", "RETIRED"]).notNull(),
+  definition: text("definition").notNull(),
+  threshold: int("threshold"),
+  severity: varchar("severity", { length: 32 }).notNull(),
+  owner: varchar("owner", { length: 128 }).notNull(),
+  rationale: text("rationale").notNull(),
+  effectiveAt: timestamp("effectiveAt"),
+  reviewAt: timestamp("reviewAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdBy: varchar("createdBy", { length: 128 }).notNull(),
+  approvedAt: timestamp("approvedAt"),
+  approvedBy: varchar("approvedBy", { length: 128 }),
+});
+
+export const controlExecutions = mysqlTable("control_executions", {
+  id: int("id").autoincrement().primaryKey(),
+  quoteId: varchar("quoteId", { length: 32 }).notNull(),
+  controlId: varchar("controlId", { length: 64 }).notNull(),
+  controlVersion: varchar("controlVersion", { length: 128 }).notNull(),
+  evaluatedCondition: text("evaluatedCondition").notNull(),
+  actualValue: varchar("actualValue", { length: 255 }),
+  threshold: varchar("threshold", { length: 255 }),
+  evidence: text("evidence").notNull(),
+  severity: varchar("severity", { length: 32 }).notNull(),
+  executedAt: timestamp("executedAt").defaultNow().notNull(),
+});
+
+export const workflowEvents = mysqlTable("workflow_events", {
+  id: int("id").autoincrement().primaryKey(),
+  exceptionId: varchar("exceptionId", { length: 128 }).notNull(),
+  fromState: varchar("fromState", { length: 64 }).notNull(),
+  toState: varchar("toState", { length: 64 }).notNull(),
+  actorId: varchar("actorId", { length: 128 }).notNull(),
+  reason: text("reason").notNull(),
+  correlationId: varchar("correlationId", { length: 128 }).notNull(),
+  occurredAt: timestamp("occurredAt").defaultNow().notNull(),
+});
+
+export const aiInteractions = mysqlTable("ai_interactions", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: varchar("requestId", { length: 128 }).notNull().unique(),
+  userId: varchar("userId", { length: 128 }).notNull(),
+  role: varchar("role", { length: 64 }).notNull(),
+  promptVersion: varchar("promptVersion", { length: 64 }).notNull(),
+  model: varchar("model", { length: 128 }).notNull(),
+  latencyMs: int("latencyMs"),
+  tokenUsage: int("tokenUsage"),
+  estimatedCost: varchar("estimatedCost", { length: 64 }),
+  toolCallsJson: text("toolCallsJson"),
+  sourcesJson: text("sourcesJson"),
+  fallbackUsed: int("fallbackUsed").default(0).notNull(),
+  outcome: varchar("outcome", { length: 32 }).notNull(),
+  errorCode: varchar("errorCode", { length: 64 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});

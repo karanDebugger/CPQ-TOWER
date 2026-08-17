@@ -90,3 +90,59 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // TODO: add feature queries here as your schema grows.
+
+import { ingestionJobs } from "../drizzle/schema";
+import type { IngestionJob } from "./production/ingestion";
+
+export async function findIngestionJobByKey(idempotencyKey: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(ingestionJobs).where(eq(ingestionJobs.idempotencyKey, idempotencyKey)).limit(1);
+  return result[0];
+}
+
+export async function persistIngestionJob(job: IngestionJob) {
+  const db = await getDb();
+  if (!db) return { persisted: false as const, job };
+  const existing = await findIngestionJobByKey(job.idempotencyKey);
+  if (existing) return { persisted: true as const, idempotentReplay: true as const, job: existing };
+  await db.transaction(async (tx) => {
+    await tx.insert(ingestionJobs).values({ runId: job.runId, source: job.source, mode: job.mode, idempotencyKey: job.idempotencyKey, sourceCheckpoint: job.sourceCheckpoint, state: job.state, attempt: job.attempt, maxAttempts: job.maxAttempts, received: job.received, accepted: job.accepted, rejected: job.rejected, qualityScore: job.qualityScore, lineageId: job.lineageId, error: job.error });
+    await tx.insert(lineageRecords).values({ lineageId: job.lineageId, sourceSystem: job.source, extractReference: job.runId, mappingVersion: "canonical-v1", sourceCheckpoint: job.sourceCheckpoint, rowCount: job.received });
+    const score = job.qualityScore ?? 0;
+    await tx.insert(qualityReports).values({ runId: job.runId, score, completeness: score, validity: score, consistency: score, issueCount: job.rejected, correctedCount: 0, issuesJson: JSON.stringify(job.error ? [job.error] : []) });
+  });
+  return { persisted: true as const, idempotentReplay: false as const, job };
+}
+
+import { exceptions, auditEvents, lineageRecords, qualityReports, controlVersions } from "../drizzle/schema";
+import { auditEventForTransition, transitionException } from "./production/workflow";
+
+export async function persistControlVersion(version: { controlId: string; versionId: string; version: number; lifecycle: "DRAFT" | "TESTING" | "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "RETIRED"; definition: string; threshold: number | null; severity: string; owner: string; rationale: string; effectiveAt: string | null; reviewAt: string | null; createdAt: string; createdBy: string; approvedAt: string | null; approvedBy: string | null }) {
+  const db = await getDb();
+  if (!db) return { persisted: false as const, version };
+  await db.insert(controlVersions).values({ controlId: version.controlId, versionId: version.versionId, version: version.version, lifecycle: version.lifecycle, definition: version.definition, threshold: version.threshold, severity: version.severity, owner: version.owner, rationale: version.rationale, effectiveAt: version.effectiveAt ? new Date(version.effectiveAt) : null, reviewAt: version.reviewAt ? new Date(version.reviewAt) : null, createdAt: new Date(version.createdAt), createdBy: version.createdBy, approvedAt: version.approvedAt ? new Date(version.approvedAt) : null, approvedBy: version.approvedBy });
+  return { persisted: true as const, version };
+}
+
+type PersistedTransitionInput = { externalId: string; quoteId: string; from: "OPEN" | "TRIAGED" | "ASSIGNED" | "IN_REVIEW" | "ACTION_REQUIRED" | "RESOLVED" | "CLOSED"; to: "OPEN" | "TRIAGED" | "ASSIGNED" | "IN_REVIEW" | "ACTION_REQUIRED" | "RESOLVED" | "CLOSED"; actorId: string; reason: string; correlationId: string };
+export async function persistExceptionTransition(input: PersistedTransitionInput) {
+  const transition = transitionException({ exceptionId: input.externalId, from: input.from, to: input.to, actorId: input.actorId, reason: input.reason, correlationId: input.correlationId });
+  const event = auditEventForTransition(transition);
+  const db = await getDb();
+  if (!db) return { persisted: false as const, transition, audit: event };
+  await db.transaction(async (tx) => {
+    await tx.insert(exceptions).values({ externalId: input.externalId, quoteId: input.quoteId, state: input.to, reason: input.reason, updatedAt: new Date(), createdAt: new Date() }).onDuplicateKeyUpdate({ set: { state: input.to, reason: input.reason, updatedAt: new Date() } });
+    await tx.insert(auditEvents).values({ entityType: event.entityType, entityId: event.entityId, action: event.action, actorId: event.actorId, previousState: event.previousState, newState: event.newState, reason: event.reason, correlationId: event.correlationId, occurredAt: new Date(event.occurredAt) });
+  });
+  return { persisted: true as const, transition, audit: event };
+}
+
+import { aiInteractions } from "../drizzle/schema";
+import type { AiTelemetry } from "./production/ai-governance";
+export async function persistAiTelemetry(telemetry: AiTelemetry) {
+  const db = await getDb();
+  if (!db) return { persisted: false as const };
+  await db.insert(aiInteractions).values({ requestId: telemetry.requestId, userId: telemetry.userId, role: telemetry.role, promptVersion: telemetry.promptVersion, model: telemetry.model, latencyMs: telemetry.latencyMs, tokenUsage: telemetry.tokenUsage, estimatedCost: telemetry.estimatedCost == null ? null : String(telemetry.estimatedCost), toolCallsJson: JSON.stringify(telemetry.toolCalls), sourcesJson: JSON.stringify(telemetry.retrievalSources), fallbackUsed: telemetry.fallbackUsed ? 1 : 0, outcome: telemetry.outcome, errorCode: telemetry.errorCode ?? null });
+  return { persisted: true as const };
+}
