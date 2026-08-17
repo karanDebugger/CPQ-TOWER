@@ -61,3 +61,20 @@
 - [x] Verify desktop, tablet, and mobile responsive states including drawer and table behavior
 - [x] Add rule-level tests for all six controls and enabled/disabled catalog behavior
 - [x] Add assistant tests for LLM success, missing-environment fallback, and LLM-error fallback
+
+## Post-build audit
+- [x] Read and compare the new post-build audit evidence against the original requirements and master prompt
+- [x] Classify each discrepancy and determine whether it is source-supported or out of scope
+- [x] Fix only genuine source-supported correctness issues
+- [x] Update affected documentation and audit record
+- [x] Rerun tests, TypeScript validation, production build, and affected-screen verification
+- [x] Save the audited project checkpoint and deliver the classified audit report
+
+## Post-build audit follow-up
+- [x] Add the required Quote Explorer date filter
+- [x] Add Exception Center age, owner, status, filtering, and sorting evidence for the synthetic read-only queue
+- [x] Remove or correct documentation claims about unsupported quote-detail timeline and exception owner/status workflows
+- [x] Verify the updated Explorer and affected responsive screens
+- [x] Save a new post-audit checkpoint and deliver the final audit report
+
+- [x] Add direct URL view selection for auditable Explorer and Exception Center verification

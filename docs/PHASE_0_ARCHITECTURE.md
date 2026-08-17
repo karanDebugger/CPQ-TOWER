@@ -32,7 +32,7 @@ No name, code, price, quote, customer, product, or performance result should be 
 | Six reusable controls | Rule catalog and rule evaluation service | Implemented in Phase 3 |
 | 0–100 explainable risk score with low/medium/high bands | Risk service with factor evidence | Implemented in Phase 2 |
 | Executive dashboard, explorer, quote detail, exception center, root cause, controls | React application navigation and views | Implemented in Phase 4 |
-| Secondary analytical intelligence | Explainable anomaly/delay signal based on robust z-score and rule evidence | Implemented in Phase 5 |
+| Secondary analytical intelligence | Explainable cycle-time anomaly signal based on the synthetic P90 baseline and rule evidence | Implemented in Phase 5 |
 | Grounded assistant with deterministic fallback | Server procedure builds context from KPI/quote data; fallback handles common intents | Implemented in Phase 5 |
 | Simulated before/after intervention | Explicit transform of synthetic baseline using documented control assumptions | Implemented in Phase 6 |
 | Configurable business case | User-adjustable volume, hours, cost, expedite, margin protection, implementation and maintenance inputs | Implemented in Phase 6 |
@@ -106,10 +106,10 @@ Risk is deterministic and explainable. Each signal contributes weighted points, 
 
 The interface uses an enterprise operations layout with persistent sidebar navigation and a clear synthetic-data banner. Screens are:
 
-1. Executive Dashboard: KPI cards, leakage trend, Pareto, risk distribution, funnel, exception trend, and critical exceptions.
-2. Quote Explorer: searchable/filterable quote table.
-3. Quote Detail: risk analyzer, evidence, triggered controls, and process timeline.
-4. Exception Center: operational queue with severity, age, owner, recommendation, and status.
+1. Executive Dashboard: scoped KPI cards, monthly exception/rework trend, Pareto, risk distribution, funnel, anomaly signal, and critical exceptions.
+2. Quote Explorer: searchable/filterable quote table with product family, channel, region, quote type, status, configuration, risk, exception, approval, and order filters.
+3. Quote Detail: risk analyzer, evidence, triggered controls, and timestamp snapshot; a full process timeline is not part of the offline PoC.
+4. Exception Center: read-only synthetic operational queue with severity, age, owner, recommendation, status, type filtering, and age sorting; persistent workflow mutations are not part of the offline PoC.
 5. Root Cause: dynamic Pareto and breakdowns by product, channel, region, type, period, category, and risk.
 6. Control Rules: configurable rule catalog and evaluation counts.
 7. Simulated Pilot: baseline vs modeled after-state with explicit assumptions.
@@ -119,7 +119,7 @@ The interface uses an enterprise operations layout with persistent sidebar navig
 
 ## Intelligence approach
 
-The first analytical intelligence capability is explainable delay-risk/anomaly detection using a robust baseline from the synthetic dataset. It supplements, but does not replace, rule-based controls. The assistant receives only computed KPI summaries, Pareto results, risk evidence, and selected quote facts. When an LLM is unavailable, intent-matched deterministic responses answer common questions such as top leakage drivers, why rework changed, which quote needs attention, and what management should prioritize.
+The first analytical intelligence capability is explainable cycle-time anomaly detection using the synthetic P90 baseline. It supplements, but does not replace, rule-based controls. The assistant receives only computed KPI summaries, Pareto results, risk evidence, and selected quote facts. When an LLM is unavailable, intent-matched deterministic responses answer common questions such as top leakage drivers, why rework changed, which quote needs attention, and what management should prioritize.
 
 ## Genuine ambiguities and resolutions
 

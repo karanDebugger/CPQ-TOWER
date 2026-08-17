@@ -55,18 +55,18 @@ export function generateQuotes(count = 10000, seed = 42): SyntheticQuote[] {
     const clarification = missingAttributes || docsMissing ? Math.floor(random() * 3) + 1 : (random() < 0.08 ? 1 : 0);
     const reworkCount = (incompatible ? 1 + Math.floor(random() * 3) : 0) + (missingAttributes ? 1 : 0) + (docsMissing && random() < 0.55 ? 1 : 0);
     const rework = reworkCount > 0;
-    const exceptionType = incompatible ? "Configuration" : missingAttributes ? "Configuration" : outdatedPrice || discount > 12 ? "Pricing" : approvalPending ? "Approval" : docsMissing ? "Documentation" : clarification > 0 ? "Clarification" : (random() < 0.04 ? "Process Delay" : null);
+    const exceptionType = incompatible ? "Configuration" : missingAttributes ? "Configuration" : pricingException ? "Pricing" : approvalPending ? "Approval" : docsMissing ? "Documentation" : clarification > 0 ? "Clarification" : (random() < 0.04 ? "Process Delay" : null);
     const exceptionFlag = Boolean(exceptionType);
     const basePrice = Math.round((12000 + random() * 88000) * 100) / 100;
     const quotedPrice = Math.round(basePrice * (1 - discount / 100) * 100) / 100;
     const cycle = clamp(5 + random() * 30 + reworkCount * 7 + (approvalRequired ? approvalAge * 0.35 : 0) + (docsMissing ? 8 : 0), 2, 160);
     const requestComplete = addHours(created, 1 + random() * 4);
-    const released = random() < 0.965 ? addHours(requestComplete, cycle) : null;
+    const released = !approvalPending && random() < 0.965 ? addHours(requestComplete, cycle) : null;
     const quoteStatus: QuoteStatus = released ? (random() < 0.03 ? "Cancelled" : "Released") : (approvalPending ? "In Review" : "Draft");
     const converted = Boolean(released && quoteStatus === "Released" && random() < clamp(0.72 - reworkCount * 0.055 - (discount > 15 ? 0.06 : 0), 0.25, 0.9));
     const requested = addHours(released ?? addHours(requestComplete, cycle / 2), 72 + random() * 240);
     const promised = addHours(requested, 24 + random() * 72);
-    const actual = converted && random() < 0.92 ? addHours(promised, (random() - 0.45) * 72) : null;
+    const actual = converted && random() < 0.92 ? addHours(promised, Math.max(0, (random() - 0.45) * 72)) : null;
     const orderDate = converted ? addHours(released ?? requestComplete, 12 + random() * 72) : null;
     const currentPriceVersion = "2026.03";
     const priceVersion = outdatedPrice ? "2025.11" : currentPriceVersion;
@@ -112,7 +112,7 @@ export function getKpis(rows: SyntheticQuote[]) {
   const cycleTimes = released.map((r) => hoursBetween(r.requestCompleteAt, r.releasedAt) ?? 0);
   const approvals = rows.filter((r) => r.approvalRequired);
   const completedApprovals = approvals.filter((r) => r.approvalCompletedAt);
-  const approvedReleased = released.filter((r) => r.quoteStatus === "Released");
+    const approvedReleased = released.filter((r) => r.quoteStatus === "Released" && (!r.approvalRequired || r.approvalStatus === "Approved"));
   return {
     totalQuotes: rows.length,
     releasedQuotes: released.length,
@@ -195,7 +195,16 @@ export function getPareto(rows: SyntheticQuote[]) {
 
 export function getBreakdowns(rows: SyntheticQuote[]) {
   const group = (key: keyof SyntheticQuote) => Object.entries(rows.reduce<Record<string, { total: number; exceptions: number; rework: number }>>((acc, row) => { const value = String(row[key]); acc[value] ??= { total: 0, exceptions: 0, rework: 0 }; acc[value].total++; acc[value].exceptions += row.exceptionFlag ? 1 : 0; acc[value].rework += row.reworkFlag ? 1 : 0; return acc; }, {})).map(([label, v]) => ({ label, total: v.total, exceptionRate: round(v.exceptions / v.total * 100), reworkRate: round(v.rework / v.total * 100) })).sort((a, b) => b.exceptionRate - a.exceptionRate);
-  return { productFamily: group("productFamily"), channel: group("channel"), region: group("region"), quoteType: group("quoteType"), exceptionType: group("exceptionType") };
+  const riskLevel = ["LOW", "MEDIUM", "HIGH"].map((label) => { const subset = rows.filter((row) => getRisk(row, rows).level === label); return { label, total: subset.length, exceptionRate: round(subset.filter((row) => row.exceptionFlag).length / Math.max(subset.length, 1) * 100), reworkRate: round(subset.filter((row) => row.reworkFlag).length / Math.max(subset.length, 1) * 100) }; });
+  const timeBuckets = rows.reduce<Record<string, { total: number; exceptions: number; rework: number }>>((acc, row) => { const label = row.createdAt.slice(0, 7); acc[label] ??= { total: 0, exceptions: 0, rework: 0 }; acc[label].total++; acc[label].exceptions += row.exceptionFlag ? 1 : 0; acc[label].rework += row.reworkFlag ? 1 : 0; return acc; }, {});
+  const timePeriod = Object.entries(timeBuckets).map(([label, value]) => ({ label, total: value.total, exceptionRate: round(value.exceptions / value.total * 100), reworkRate: round(value.rework / value.total * 100) })).sort((a, b) => a.label.localeCompare(b.label));
+  return { productFamily: group("productFamily"), channel: group("channel"), region: group("region"), quoteType: group("quoteType"), exceptionType: group("exceptionType"), riskLevel, timePeriod };
+}
+
+export function getTrends(rows: SyntheticQuote[]) {
+  const buckets = new Map<string, SyntheticQuote[]>();
+  rows.forEach((row) => { const key = row.createdAt.slice(0, 7); buckets.set(key, [...(buckets.get(key) ?? []), row]); });
+  return Array.from(buckets.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([period, bucket]) => ({ period, exceptionRate: round(bucket.filter((row) => row.exceptionFlag).length / Math.max(bucket.length, 1) * 100), reworkRate: round(bucket.filter((row) => row.reworkFlag).length / Math.max(bucket.length, 1) * 100), quoteCount: bucket.length }));
 }
 
 export function getPilot(rows: SyntheticQuote[]) {

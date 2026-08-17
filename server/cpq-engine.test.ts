@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateQuotes, evaluateControls, getBusinessCase, getControls, getGroundedContext, getIntelligence, getKpis, getPareto, getQualityReport, getRisk, getPilot } from "./cpq-engine";
+import { generateQuotes, evaluateControls, getBreakdowns, getBusinessCase, getControls, getGroundedContext, getIntelligence, getKpis, getPareto, getQualityReport, getRisk, getPilot, getTrends } from "./cpq-engine";
 
 const rows = generateQuotes(10000, 42);
 
@@ -76,6 +76,15 @@ describe("controls, risk, pilot, and business case", () => {
     expect(risk.score).toBeGreaterThanOrEqual(70);
     expect(risk.level).toBe("HIGH");
     expect(risk.factors.length).toBeGreaterThan(2);
+  });
+
+  it("aggregates trend and root-cause dimensions from the data", () => {
+    const trends = getTrends(rows);
+    const breakdowns = getBreakdowns(rows);
+    expect(trends.length).toBeGreaterThan(1);
+    expect(trends.every((row) => row.quoteCount > 0)).toBe(true);
+    expect(breakdowns.timePeriod.length).toBe(trends.length);
+    expect(breakdowns.riskLevel).toHaveLength(3);
   });
 
   it("exposes an explicit explainable intelligence signal beyond baseline risk", () => {

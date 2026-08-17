@@ -12,4 +12,4 @@
 | Price-book Defect Rate | Quotes using outdated price version | Outdated price-version quotes | Eligible quotes | Evaluated at quote creation | Quote version is retained, not silently overwritten |
 | Data Quality Score | Composite of completeness, validity, consistency, duplicate, and timestamp quality | Component scores | Weighted average | Ingestion-time validation | Invalid records are flagged, not silently removed |
 
-All metrics are computed in `server/cpq-engine.ts` from the canonical synthetic quote model. The UI should display synthetic/modelled labels wherever the result could be mistaken for production performance.
+All metrics are computed in `server/cpq-engine.ts` from the canonical synthetic quote model. The executive overview uses the defined `PILOT_SCOPE` population for headline KPIs, while `portfolioKpis` remains available through the API for the full 10,000-record synthetic context. The UI should display synthetic/modelled labels wherever the result could be mistaken for production performance.

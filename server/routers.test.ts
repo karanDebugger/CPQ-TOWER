@@ -18,7 +18,9 @@ describe("cpq API procedures", () => {
   it("returns overview data with scope, KPIs, Pareto, rules, and intelligence", async () => {
     const result = await appRouter.createCaller(createContext()).cpq.overview();
     expect(result.scope.label).toContain("SYNTHETIC");
-    expect(result.kpis.totalQuotes).toBe(10000);
+    expect(result.kpis.totalQuotes).toBeGreaterThan(0);
+    expect(result.kpis.totalQuotes).toBeLessThan(10000);
+    expect(result.portfolioKpis.totalQuotes).toBe(10000);
     expect(result.pareto.length).toBeGreaterThan(0);
     expect(result.rules).toHaveLength(6);
     expect(result.intelligence.method).toContain("anomaly");
