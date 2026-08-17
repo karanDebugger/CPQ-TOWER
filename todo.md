@@ -248,3 +248,15 @@
 - [x] Add router-level authorization regression tests for manage:controls and approve:changes Configure mutations
 - [x] Explicitly document deactivation/revert as unsupported in this local increment and narrow the Phase 11 scope accordingly
 - [x] Rerun full validation and update Phase 11 evidence before checkpointing
+
+## Additional execution brief after Phase 11
+- [x] Compare the latest attachment against the Phase 11 Configure checkpoint and master capability checklist
+- [x] Classify each brief item as satisfied, partial, locally achievable, EXTERNAL/BLOCKED, or DEFERRED
+- [x] Implement only justified local deltas, if any, without duplicating stable Configure behavior
+- [x] Add focused regression coverage and rerun validation for any delta
+- [x] Update execution-brief comparison/readiness artifacts and save the checkpoint
+
+## Execution-brief Configure delta
+- [x] Add a deterministic in-memory Configure version-history summary that records governed changes without claiming durable persistence when unavailable
+- [x] Add an explicit Configure cancel/reset draft action for the edit/preview flow
+- [x] Add focused regression coverage and update the comparison/readiness artifacts

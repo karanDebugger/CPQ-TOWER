@@ -43,3 +43,9 @@ Enterprise identity provisioning, authenticated E2E execution, isolated-database
 The Configure workspace now surfaces summary-load failures with retry, preview failures with retry, and visible success/error feedback for governed actions. Router-level regressions cover unauthenticated denial, analyst `FORBIDDEN` denial for `manage:controls` and `approve:changes`, and the successful admin draft → testing → active lifecycle. The persistence helper now detects an existing version ID inside the transaction and returns an idempotent replay instead of raising a duplicate-key failure.
 
 Deactivation and revert are explicitly **unsupported in this local increment**. They are not exposed as fake buttons or undocumented behavior; a future implementation requires approved retention, effective-date, conflict, and authorization policy.
+
+## Additional execution-brief delta
+
+The attached execution brief was compared against the completed Configure implementation. The only justified local gaps were visible version history and an explicit cancel/reset action. Configure now exposes recent deterministic in-memory governed changes with synthetic/local labeling, and `Cancel edit` restores the selected rule's current values without mutation. Deactivation/revert, configurable KPI thresholds, and configuration-aware AI retrieval remain explicitly deferred because their approved policy/evidence contracts are absent.
+
+The delta validation passed **66 Vitest tests** across 10 files, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 10.26ms, and **54.84ms p95**. The production decision remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**.

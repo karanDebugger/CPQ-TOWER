@@ -62,3 +62,8 @@ Phase 11 adds a first-class Configure workspace with deterministic rule validati
 ## Phase 11 Configure refinement update
 
 Configure now includes explicit summary/preview retry states, visible governed-action success/error feedback, router-level authorization regression coverage, successful admin draft → testing → active lifecycle evidence, idempotent version persistence, and an explicit deactivation/revert deferral. Final local validation passed **66 Vitest tests** across 10 files, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 8.26ms, and **28.77ms p95**. The project remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**. The dependency inventory and all authenticated E2E, isolated database, hosted security, security-owner, sustained-soak, backup/restore, identity, observability, production-connector, and formal-review gates remain **RED / BLOCKED / EXTERNAL / DEFERRED**.
+
+
+## Phase 11 execution-brief delta
+
+The additional Phase 11 execution brief was compared against the Configure checkpoint. The justified local gaps were closed with a deterministic synthetic/local version-history panel and an explicit cancel/reset action. Deactivation/revert, configurable KPI thresholds, and configuration-aware AI retrieval remain deferred because their approved policy and evidence contracts are absent. Validation passed **66 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 10.26ms, and **54.84ms p95**. Status remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**; the dependency inventory and all external environment gates remain **RED / BLOCKED / EXTERNAL / DEFERRED**.

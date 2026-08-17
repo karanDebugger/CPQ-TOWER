@@ -103,6 +103,8 @@ it("enforces Configure mutation permissions and governed lifecycle", async () =>
   expect(testing.version.lifecycle).toBe("TESTING");
   const active = await admin.cpq.configureActivate({ controlId: "PRC-002" });
   expect(active.version.lifecycle).toBe("ACTIVE");
+  const summary = await appRouter.createCaller(createContext()).cpq.configureSummary();
+  expect(summary.history.some((entry) => entry.controlId === "PRC-002" && entry.lifecycle === "ACTIVE")).toBe(true);
 });
 
 it("enforces authentication and permission at the production API boundary", async () => {
