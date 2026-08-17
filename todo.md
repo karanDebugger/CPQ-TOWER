@@ -149,7 +149,7 @@
 ## Phase 4 residual prerequisites
 - [ ] Execute Playwright admin and auditor suites with approved synthetic authenticated session-state files
 - [ ] Run ephemeral-database concurrent exception/control/ingestion mutation tests
-- [ ] Remediate or formally risk-accept the 81 production-path dependency vulnerabilities (including 21 high and 1 critical)
+- [ ] Remediate or formally risk-accept the remaining 48 production-path dependency vulnerabilities (including 6 high and 1 critical)
 - [ ] Execute hosted Gitleaks and Trivy scans and review findings
 - [ ] Run sustained API, database, ingestion, and soak benchmarks
 

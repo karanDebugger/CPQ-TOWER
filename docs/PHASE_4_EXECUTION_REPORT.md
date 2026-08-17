@@ -67,3 +67,9 @@ The continuation added a database-independent `MutationLedger` harness for concu
 The remaining external prerequisites are unchanged: approved synthetic authenticated session states for Playwright execution, ephemeral-database concurrency testing, hosted Gitleaks and Trivy execution, dependency remediation or formal risk acceptance, sustained API/database/ingestion soak testing, background jobs, distributed tracing, and backup/restore operations.
 
 A subsequent continuation run passed **39 Vitest tests**, TypeScript validation, scoped lint, production build, and the local load harness at **22.99ms p95** with 0% errors. A local Gitleaks scan found no leaks. Trivy remains unavailable in the sandbox package sources, so hosted CI execution remains required; the dependency audit remains a fail-closed RED blocker with the previously recorded high/critical findings.
+
+## Dependency remediation increment
+
+The first dependency remediation increment upgraded `@trpc/server`, `@trpc/client`, and `@trpc/react-query` to 11.18.0 and Axios to 1.19.0. Post-upgrade validation passed with **39 Vitest tests**, TypeScript, scoped lint, and production build. The local 400-request health/readiness harness also passed with 0% errors and **43.05ms p95** against the 500ms threshold. The production-only audit remains fail-closed at **50 vulnerabilities**: 8 high and 1 critical, so this increment reduces but does not close the security blocker.
+
+The targeted remediation sequence also upgraded nanoid to 5.1.16 and Drizzle ORM to 0.45.2. Post-upgrade checks, tests, and builds remained passing. The latest local load run passed 400 health/readiness requests with 0% errors and **22.03ms p95**. The production audit now reports **48 vulnerabilities** with 6 high and 1 critical; the remaining high path is Recharts 2.15.4 through Lodash 4.17.21, so the security prerequisite remains open.
