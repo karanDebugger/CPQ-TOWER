@@ -15,3 +15,5 @@ The remediation increments upgraded `@trpc/server`, `@trpc/client`, and `@trpc/r
 ## Boundary
 
 This record is a project security-control artifact. It does not claim a completed security review, penetration test, software bill of materials approval, or production certification.
+
+A Recharts 3.10.1 upgrade was evaluated and reverted because the stable chart wrapper produced TypeScript incompatibilities in `client/src/components/ui/chart.tsx` (tooltip and legend prop contracts). Recharts 2.15.4 was restored and TypeScript validation passed. The Recharts/Lodash path therefore remains an explicit remediation item requiring a dedicated chart-wrapper migration, not a silent package-only change.

@@ -75,3 +75,5 @@ The first dependency remediation increment upgraded `@trpc/server`, `@trpc/clien
 The targeted remediation sequence also upgraded nanoid to 5.1.16 and Drizzle ORM to 0.45.2. Post-upgrade checks, tests, and builds remained passing. The latest local load run passed 400 health/readiness requests with 0% errors and **22.03ms p95**. The production audit now reports **48 vulnerabilities** with 6 high and 1 critical; the remaining high path is Recharts 2.15.4 through Lodash 4.17.21, so the security prerequisite remains open.
 
 The authenticated E2E command was re-run after dependency remediation and correctly failed closed because no `E2E_RUN=true` synthetic session-state configuration was supplied. This is an expected blocked-validation result, not an unauthenticated pass.
+
+After reverting the incompatible Recharts 3 experiment, the stable project passed the full validation suite again: 39 Vitest tests, TypeScript, scoped lint, production build, and a local 400-request load run with 0% errors and **21.92ms p95**. Recharts 3 remains a planned, separately scoped chart-wrapper migration rather than an unvalidated security change.
