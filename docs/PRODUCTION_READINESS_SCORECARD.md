@@ -52,3 +52,13 @@ Phase 10 added active search/filter context, Pareto drill-down origin, a full Ex
 ## Phase 10 approved validation handoff
 
 The local fail-closed wrappers were exercised. Authenticated E2E remained BLOCKED without approved synthetic storage state; isolated database validation remained BLOCKED without a disposable database and command; local 10-iteration soak passed with 0% errors, maximum p95 31.28ms, and mean p95 25.932ms; local 400-request health/readiness load passed with 0% errors and 24.89ms p95; Gitleaks passed with no leaks; Trivy remained BLOCKED because the executable was unavailable. The dependency inventory remains RED at 48 findings including 6 high and 1 critical. The project remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**.
+
+
+## Phase 11 Configure-centric delta
+
+Phase 11 adds a first-class Configure workspace with deterministic rule validation and synthetic impact preview, governed draft-version creation, existing lifecycle-contract submission/testing, approval-gated activation, active in-memory behavior changes, transactional control-version/audit persistence when a database is available, and role-aware read-only versus mutation affordances. Final local validation passed **65 Vitest tests**, TypeScript, scoped lint, production build, visual verification, and a 400-request health/readiness load with 0% errors and **20.87ms p95**. The project remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**. The 48 dependency findings including 6 high and 1 critical, authenticated E2E, isolated database, hosted Trivy, security-owner disposition, sustained soak, backup/restore, enterprise identity, centralized observability, production connectors, and formal security review remain **RED / BLOCKED / EXTERNAL / DEFERRED**.
+
+
+## Phase 11 Configure refinement update
+
+Configure now includes explicit summary/preview retry states, visible governed-action success/error feedback, router-level authorization regression coverage, successful admin draft → testing → active lifecycle evidence, idempotent version persistence, and an explicit deactivation/revert deferral. Final local validation passed **66 Vitest tests** across 10 files, TypeScript, scoped lint, production build, visual verification, and 400 health/readiness requests with 0% errors, p50 8.26ms, and **28.77ms p95**. The project remains **DEMO-READY / RED / NO-GO / NOT PRODUCTION CERTIFIED**. The dependency inventory and all authenticated E2E, isolated database, hosted security, security-owner, sustained-soak, backup/restore, identity, observability, production-connector, and formal-review gates remain **RED / BLOCKED / EXTERNAL / DEFERRED**.

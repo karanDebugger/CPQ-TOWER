@@ -233,3 +233,18 @@
 - [x] Verify available E2E, isolated-database, security-scan, dependency, and soak wrappers and record exact pass/fail-closed/blocked statuses
 - [x] Reconcile the Phase 10 readiness artifacts with the approved validation attempt
 - [x] Save the approved validation handoff checkpoint
+
+## Phase 11 Configure-centric capability
+- [x] Inspect existing controls, control-version persistence, quote model, pricing/discount/margin fields, approval logic, audit persistence, RBAC, and configuration-like UI
+- [x] Define and document the minimal supported Configure scope and traceability to the master checklist
+- [x] Implement one governed end-to-end configuration flow with validation, preview, version/audit context, authorization, and behavior impact
+- [x] Add a role-aware Configure workspace with loading, empty, error, keyboard, and responsive states without redesigning stable views
+- [x] Add deterministic regression coverage for authorized/unauthorized mutation, invalid configuration, versioning/audit, activation/deactivation, preview impact, and revert if supported
+- [x] Run TypeScript, all tests, scoped lint, production build, visual verification, and local health/readiness validation
+- [x] Update Phase 11 capability/readiness artifacts and save the checkpoint
+
+## Phase 11 gap remediation
+- [x] Add explicit Configure summary/preview error and retry states plus visible success/failure feedback for governed actions
+- [x] Add router-level authorization regression tests for manage:controls and approve:changes Configure mutations
+- [x] Explicitly document deactivation/revert as unsupported in this local increment and narrow the Phase 11 scope accordingly
+- [x] Rerun full validation and update Phase 11 evidence before checkpointing

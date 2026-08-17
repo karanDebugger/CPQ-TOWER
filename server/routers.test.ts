@@ -90,6 +90,21 @@ it("exposes Phase 2 decision-support evidence and a reproducible scenario", asyn
 });
 
 
+it("enforces Configure mutation permissions and governed lifecycle", async () => {
+  const unauthenticated = appRouter.createCaller(createContext());
+  await expect(unauthenticated.cpq.configureCommit({ controlId: "PRC-002", threshold: 10, enabled: true })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  const analyst = appRouter.createCaller({ user: { id: 2, openId: "configure-analyst", email: "analyst@example.com", name: "Analyst", loginMethod: "test", role: "user", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] });
+  await expect(analyst.cpq.configureCommit({ controlId: "PRC-002", threshold: 10, enabled: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  await expect(analyst.cpq.configureActivate({ controlId: "PRC-002" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  const admin = appRouter.createCaller({ user: { id: 3, openId: "configure-admin", email: "admin@example.com", name: "Admin", loginMethod: "test", role: "admin", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() }, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: {} as TrpcContext["res"] });
+  const draft = await admin.cpq.configureCommit({ controlId: "PRC-002", threshold: 10, enabled: true });
+  expect(draft.version.lifecycle).toBe("DRAFT");
+  const testing = await admin.cpq.configureSubmit({ controlId: "PRC-002" });
+  expect(testing.version.lifecycle).toBe("TESTING");
+  const active = await admin.cpq.configureActivate({ controlId: "PRC-002" });
+  expect(active.version.lifecycle).toBe("ACTIVE");
+});
+
 it("enforces authentication and permission at the production API boundary", async () => {
   const unauthenticated = appRouter.createCaller(createContext());
   await expect(unauthenticated.production.readiness()).rejects.toMatchObject({ code: "UNAUTHORIZED" });

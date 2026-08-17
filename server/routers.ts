@@ -2,19 +2,23 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { permissionProcedure, publicProcedure, router } from "./_core/trpc";
-import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControlEvaluationEvidence, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, simulateScenario } from "./cpq-engine";
+import { getAssistantAnswer, getBreakdowns, getBusinessCase, getControlEffectiveness, getControlEvaluationEvidence, getControls, getExceptionPriority, getGroundedContext, getIntelligence, getKpis, getLineage, getManagementBrief, getPareto, getPilot, getQualityReport, getRisk, getTrends, generateQuotes, setActiveControlRules, simulateScenario } from "./cpq-engine";
 import { invokeLLM } from "./_core/llm";
 import { PILOT_SCOPE, RULE_DEFINITIONS } from "@shared/cpq";
 import { z } from "zod";
 import { SyntheticAdapter, validateCanonicalQuotes } from "./production/adapters";
 import { createIngestionJob } from "./production/ingestion";
-import { createNextControlVersion } from "./production/control-governance";
+import { createNextControlVersion, transitionControl } from "./production/control-governance";
 import { authorizedGrounding, refuseUnauthorized, safeTelemetry, validateAiOutput } from "./production/ai-governance";
-import { persistAiTelemetry, persistControlVersion, persistExceptionTransition, persistIngestionJob, updateIngestionJob } from "./db";
+import { persistAiTelemetry, persistConfigurationVersion, persistControlVersion, persistExceptionTransition, persistIngestionJob, updateIngestionJob } from "./db";
 import { metrics } from "./production/observability";
+import { DEFAULT_CONFIGURE_RULES, configureAuditSummary, createConfigureVersion, previewConfigureChange, type ConfigureInput } from "@shared/phase11";
 
 const quotes = generateQuotes(10000, 42);
 const scopeQuotes = quotes.filter((row) => row.productFamily === PILOT_SCOPE.productFamily && row.channel === PILOT_SCOPE.channel && row.region === PILOT_SCOPE.region && row.quoteType === PILOT_SCOPE.quoteType);
+let configureRules = DEFAULT_CONFIGURE_RULES.map((rule) => ({ ...rule }));
+function configureImpact(input: ConfigureInput) { const threshold = input.threshold ?? 0; if (input.controlId === "PRC-002") return scopeQuotes.filter((row) => row.discountPercentage > threshold).length; if (input.controlId === "APR-001") return scopeQuotes.filter((row) => row.approvalRequired && row.approvalAgeHours > threshold).length; return 0; }
+function asControlVersion(rule: typeof configureRules[number], actor: string) { return { controlId: rule.controlId, versionId: `${rule.controlId}-v${rule.version}`, version: rule.version, lifecycle: rule.lifecycle, definition: rule.description, threshold: rule.threshold, severity: rule.severity, owner: rule.lastModifiedBy, rationale: "Synthetic Configure change", effectiveAt: rule.effectiveAt, reviewAt: null, createdAt: new Date().toISOString(), createdBy: actor, approvedAt: null, approvedBy: null }; }
 
 export const appRouter = router({
   system: systemRouter,
@@ -67,11 +71,16 @@ export const appRouter = router({
       if (!row) return null;
       return { ...row, risk: getRisk(row, quotes), controls: getControls(row) };
     }),
+    configureSummary: publicProcedure.query(() => ({ syntheticOnly: true as const, status: "DEMO-READY / NO-GO" as const, rules: configureRules, governance: "Versioned control configuration; mutations require manage:controls and activation requires approve:changes." })),
+    configurePreview: publicProcedure.input(z.object({ controlId: z.string().min(1), threshold: z.number().nullable(), enabled: z.boolean() })).query(({ input }) => { const current = configureRules.find((rule) => rule.controlId === input.controlId); if (!current) return { valid: false as const, errors: ["Unknown control rule."], current: null, proposed: input, affectedQuoteCount: 0, additionalApprovals: 0 }; return previewConfigureChange(current, input, configureImpact(input)); }),
     controlEvidence: permissionProcedure("view:quote").input(z.object({ quoteId: z.string().min(1) })).query(({ input }) => {
       const row = quotes.find((quote) => quote.quoteId === input.quoteId);
       if (!row) return null;
       return { quoteId: row.quoteId, syntheticOnly: true as const, evidence: getControlEvaluationEvidence(row) };
     }),
+    configureCommit: permissionProcedure("manage:controls").input(z.object({ controlId: z.string().min(1), threshold: z.number().nullable(), enabled: z.boolean() })).mutation(async ({ input, ctx }) => { const current = configureRules.find((rule) => rule.controlId === input.controlId); if (!current) throw new Error("Unknown control rule."); const next = createConfigureVersion(current, input, ctx.user.openId); configureRules = configureRules.map((rule) => rule.controlId === input.controlId ? next : rule); const audit = configureAuditSummary(current, next); const persisted = await persistConfigurationVersion({ controlId: next.controlId, versionId: `${next.controlId}-v${next.version}`, version: next.version, lifecycle: next.lifecycle, definition: next.description, threshold: next.threshold, severity: next.severity, owner: next.lastModifiedBy, rationale: "Synthetic Configure change", effectiveAt: next.effectiveAt, reviewAt: null, createdAt: new Date().toISOString(), createdBy: ctx.user.openId, approvedAt: null, approvedBy: null }, audit); return { syntheticOnly: true as const, version: next, audit, persisted: persisted.persisted }; }),
+    configureSubmit: permissionProcedure("manage:controls").input(z.object({ controlId: z.string().min(1) })).mutation(async ({ input, ctx }) => { const current = configureRules.find((rule) => rule.controlId === input.controlId); if (!current) throw new Error("Unknown control rule."); const transitioned = transitionControl(asControlVersion(current, ctx.user.openId), "TESTING", { id: ctx.user.openId }); const next = { ...current, lifecycle: transitioned.lifecycle, lastModifiedBy: ctx.user.openId }; configureRules = configureRules.map((rule) => rule.controlId === input.controlId ? next : rule); const persisted = await persistConfigurationVersion(asControlVersion(next, ctx.user.openId), { action: "LIFECYCLE_TESTING", previousVersion: current.version, newVersion: next.version, changeSummary: `${current.name} submitted for testing` }); return { syntheticOnly: true as const, version: next, persisted: persisted.persisted }; }),
+    configureActivate: permissionProcedure("approve:changes").input(z.object({ controlId: z.string().min(1) })).mutation(async ({ input, ctx }) => { const current = configureRules.find((rule) => rule.controlId === input.controlId); if (!current) throw new Error("Unknown control rule."); const pending = current.lifecycle === "TESTING" ? { ...current, lifecycle: "PENDING_APPROVAL" as const } : current; const approved = transitionControl(asControlVersion(pending, ctx.user.openId), "ACTIVE", { id: ctx.user.openId, approved: true }); const next = { ...pending, lifecycle: approved.lifecycle, effectiveAt: new Date().toISOString(), lastModifiedBy: ctx.user.openId }; configureRules = configureRules.map((rule) => rule.controlId === input.controlId ? next : rule); setActiveControlRules(configureRules); const persisted = await persistConfigurationVersion(asControlVersion(next, ctx.user.openId), { action: "LIFECYCLE_ACTIVE", previousVersion: current.version, newVersion: next.version, changeSummary: `${current.name} activated` }); return { syntheticOnly: true as const, version: next, persisted: persisted.persisted }; }),
     pilot: publicProcedure.query(() => getPilot(quotes)),
     scenario: publicProcedure.input(z.object({ discountThreshold: z.number(), approvalSlaHours: z.number(), configurationCoverage: z.number(), requiredFieldCompliance: z.number(), priceVersionEnforcement: z.number(), documentCompleteness: z.number(), controlAdoption: z.number() })).query(({ input }) => simulateScenario(scopeQuotes, input)),
     businessCase: publicProcedure.input(z.object({ annualVolume: z.number(), reworkHours: z.number(), hourlyCost: z.number(), expediteCost: z.number(), marginProtection: z.number(), implementationCost: z.number(), maintenanceCost: z.number() })).query(({ input }) => getBusinessCase(input)),

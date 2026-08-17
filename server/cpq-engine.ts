@@ -148,7 +148,16 @@ export function getQualityReport(rows: SyntheticQuote[]): QualityReport {
   return { score: round((completeness + validity + consistency + (100 - duplicateRate) + timestampQuality) / 5), completeness: round(completeness), validity: round(validity), consistency: round(consistency), duplicateRate: round(duplicateRate, 2), timestampQuality: round(timestampQuality), issueCount: issues.reduce((sum, issue) => sum + issue.count, 0), correctedCount: 0, issues };
 }
 
-function evaluateRule(rule: (typeof RULE_DEFINITIONS)[number], row: SyntheticQuote): ControlFinding | null {
+type ActiveControlRule = Omit<(typeof RULE_DEFINITIONS)[number], "threshold" | "enabled"> & { threshold: number | null; enabled: boolean };
+let activeRuleDefinitions: ActiveControlRule[] = RULE_DEFINITIONS.map((rule) => ({ ...rule }));
+
+export function setActiveControlRules(rules: Array<{ controlId: string; threshold: number | null; enabled: boolean }>) {
+  activeRuleDefinitions = RULE_DEFINITIONS.map((rule) => { const configured = rules.find((candidate) => candidate.controlId === rule.id); return { ...rule, threshold: configured?.threshold ?? rule.threshold, enabled: configured?.enabled ?? rule.enabled }; }) as ActiveControlRule[];
+}
+
+export function getActiveControlRules() { return activeRuleDefinitions; }
+
+function evaluateRule(rule: ActiveControlRule, row: SyntheticQuote): ControlFinding | null {
   if (rule.id === "CFG-001" && row.compatibilityStatus === "Incompatible") return { ruleId: rule.id, ruleName: rule.name, severity: "Critical", action: "Block", evidence: `Options ${row.options.join(" + ")} are incompatible in the synthetic rule catalog.`, recommendation: "Remove the conflicting option or route to engineering review." };
   if (rule.id === "CFG-002" && row.requiredAttributeStatus === "Missing") return { ruleId: rule.id, ruleName: rule.name, severity: "Warning", action: "Flag", evidence: "One or more mandatory attributes are missing.", recommendation: "Complete the required technical attributes before release." };
   if (rule.id === "PRC-001" && row.priceVersion !== row.currentPriceVersion) return { ruleId: rule.id, ruleName: rule.name, severity: "Warning", action: "Flag", evidence: `Quote ${row.priceVersion} is older than current ${row.currentPriceVersion}.`, recommendation: "Refresh the quote against the current price book." };
@@ -158,7 +167,7 @@ function evaluateRule(rule: (typeof RULE_DEFINITIONS)[number], row: SyntheticQuo
   return null;
 }
 
-export function evaluateControls(row: SyntheticQuote, rules: ReadonlyArray<(typeof RULE_DEFINITIONS)[number]> = RULE_DEFINITIONS): ControlFinding[] {
+export function evaluateControls(row: SyntheticQuote, rules: ReadonlyArray<ActiveControlRule> = activeRuleDefinitions): ControlFinding[] {
   return rules.filter((rule) => rule.enabled).map((rule) => evaluateRule(rule, row)).filter((finding): finding is ControlFinding => finding !== null);
 }
 

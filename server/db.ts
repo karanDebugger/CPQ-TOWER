@@ -172,3 +172,16 @@ export async function updateIngestionJob(runId: string, patch: Partial<Pick<Inge
   metrics.observe("ingestion.update_ms", Date.now() - started);
   return { persisted: true as const, runId, patch };
 }
+
+export async function persistConfigurationVersion(version: { controlId: string; versionId: string; version: number; lifecycle: "DRAFT" | "TESTING" | "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "RETIRED"; definition: string; threshold: number | null; severity: string; owner: string; rationale: string; effectiveAt: string | null; reviewAt: string | null; createdAt: string; createdBy: string; approvedAt: string | null; approvedBy: string | null }, audit: { action: string; previousVersion: number; newVersion: number; changeSummary: string }) {
+  const db = await getDb();
+  if (!db) return { persisted: false as const, version, audit };
+  const result = await db.transaction(async (tx) => {
+    const existing = await tx.select({ id: controlVersions.id }).from(controlVersions).where(eq(controlVersions.versionId, version.versionId)).limit(1);
+    if (existing.length > 0) return { idempotentReplay: true as const };
+    await tx.insert(controlVersions).values({ controlId: version.controlId, versionId: version.versionId, version: version.version, lifecycle: version.lifecycle, definition: version.definition, threshold: version.threshold, severity: version.severity, owner: version.owner, rationale: version.rationale, effectiveAt: version.effectiveAt ? new Date(version.effectiveAt) : null, reviewAt: version.reviewAt ? new Date(version.reviewAt) : null, createdAt: new Date(version.createdAt), createdBy: version.createdBy, approvedAt: version.approvedAt ? new Date(version.approvedAt) : null, approvedBy: version.approvedBy });
+    await tx.insert(auditEvents).values({ entityType: "control_configuration", entityId: version.controlId, action: audit.action, actorId: version.createdBy, previousState: String(audit.previousVersion), newState: String(audit.newVersion), reason: audit.changeSummary, correlationId: version.versionId, occurredAt: new Date(version.createdAt) });
+    return { idempotentReplay: false as const };
+  });
+  return { persisted: true as const, idempotentReplay: result.idempotentReplay, version, audit };
+}
