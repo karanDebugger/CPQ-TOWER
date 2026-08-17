@@ -296,3 +296,11 @@
 - [x] Define and implement a testable presentation contract for quote evidence
 - [x] Add focused regression coverage without weakening synthetic-only or permission boundaries
 - [x] Run validation, reconcile artifacts, and save the next checkpoint
+
+## Configure-focused execution brief
+- [x] Inspect the existing Configure workspace, quote/pricing contracts, governance helpers, and AI boundary
+- [x] Define the synthetic configuration model, deterministic validation rules, handoff contract, and audit events
+- [x] Implement the Configure workflow and locally verifiable pricing handoff without weakening stable functionality
+- [x] Add deterministic regression coverage for valid/invalid configurations, reset, handoff, audit, and AI non-mutation
+- [x] Run Vitest, TypeScript, scoped lint, production build, visual verification, and local health/readiness validation
+- [x] Update Configure/readiness artifacts, save a checkpoint, and report remaining limitations
