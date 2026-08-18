@@ -8,6 +8,7 @@ import { SYNTHETIC_CONFIGURATION_DEFAULTS, configurationSignature, createConfigu
 import type { SyntheticConfiguration } from "@shared/phase16-configure";
 import { getAssistantEvidenceBoundary, getConfigurationEvidenceLabel } from "@shared/phase12";
 import { getQuoteEvidenceBoundary, getQuoteEvidenceDecisionLabel, getQuoteEvidenceObservationLabel, getQuoteEvidenceVersionLabel } from "@shared/phase14";
+import { PENTAIR_NAV_SECTIONS } from "@shared/phaseb-brand";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { BarChart, Bar, CartesianGrid, Cell, LineChart, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, AlertTriangle, ArrowRight, BarChart3, Bot, CheckCircle2, ChevronRight, ChevronLeft, CircleDot, Database, FileCheck2, Gauge, LayoutDashboard, ListFilter, LockKeyhole, PanelLeft, Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Timer, TrendingUp, Workflow, X } from "lucide-react";
@@ -17,17 +18,17 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const controlTowerNav = [
-  { id: "dashboard", label: "Executive dashboard", icon: LayoutDashboard },
-  { id: "explorer", label: "Quote explorer", icon: Search },
-  { id: "exceptions", label: "Exception center", icon: AlertTriangle },
-  { id: "rootcause", label: "Root cause & Pareto", icon: BarChart3 },
-  { id: "decision", label: "Decision support", icon: Target },
-  { id: "controls", label: "Control rules", icon: ShieldCheck },
-  { id: "configure", label: "Configure", icon: SlidersHorizontal },
-  { id: "pilot", label: "Simulated pilot", icon: Workflow },
-  { id: "business", label: "Business case", icon: TrendingUp },
-  { id: "methodology", label: "Data & methodology", icon: Database },
-  { id: "assistant", label: "AI assistant", icon: Bot },
+  { id: "dashboard", label: "Executive dashboard", section: PENTAIR_NAV_SECTIONS.overview, icon: LayoutDashboard },
+  { id: "explorer", label: "Quote explorer", section: PENTAIR_NAV_SECTIONS.operations, icon: Search },
+  { id: "exceptions", label: "Exception center", section: PENTAIR_NAV_SECTIONS.operations, icon: AlertTriangle },
+  { id: "configure", label: "Configure", section: PENTAIR_NAV_SECTIONS.operations, icon: SlidersHorizontal },
+  { id: "decision", label: "Decision support", section: PENTAIR_NAV_SECTIONS.intelligence, icon: Target },
+  { id: "rootcause", label: "Root cause & Pareto", section: PENTAIR_NAV_SECTIONS.intelligence, icon: BarChart3 },
+  { id: "controls", label: "Control rules", section: PENTAIR_NAV_SECTIONS.intelligence, icon: ShieldCheck },
+  { id: "assistant", label: "AI assistant", section: PENTAIR_NAV_SECTIONS.intelligence, icon: Bot },
+  { id: "pilot", label: "Simulated pilot", section: PENTAIR_NAV_SECTIONS.scenarios, icon: Workflow },
+  { id: "business", label: "Business case", section: PENTAIR_NAV_SECTIONS.scenarios, icon: TrendingUp },
+  { id: "methodology", label: "Data & methodology", section: PENTAIR_NAV_SECTIONS.platform, icon: Database },
 ];
 
 const riskColors: Record<string, string> = { LOW: "#20b486", MEDIUM: "#f2a93b", HIGH: "#df5b5b" };
@@ -109,7 +110,7 @@ export default function Home() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><CircleDot size={20} /></div><div><p>CPQ CONTROL TOWER</p><span>Risk intelligence workspace</span></div></div>
       <div className="scope-card"><div className="scope-label"><span className="live-dot" /> DEMO ENVIRONMENT</div><strong>Synthetic data</strong><span>10,000 total records · seeded</span><small>Active KPI scope: {data?.kpis.totalQuotes ?? "—"} records</small></div>
-      <nav className="nav-list">{nav.map((item) => <button key={item.id} className={`nav-item ${active === item.id ? "active" : ""}`} onClick={() => setActive(item.id)}><item.icon size={17} /><span>{item.label}</span>{active === item.id && <ChevronRight size={14} className="nav-chevron" />}</button>)}</nav>
+      <nav className="nav-list">{nav.map((item, index) => <div className="nav-section-group" key={item.id}>{(index === 0 || item.section !== nav[index - 1].section) && <div className="nav-section-label">{item.section}</div>}<button className={`nav-item ${active === item.id ? "active" : ""}`} onClick={() => setActive(item.id)}><item.icon size={17} /><span>{item.label}</span>{active === item.id && <ChevronRight size={14} className="nav-chevron" />}</button></div>)}</nav>
       <div className="sidebar-bottom"><div className="loop-card"><p>OPERATING LOOP</p><div className="loop-steps"><span className="done">MEASURE</span><ArrowRight size={12} /><span className="done">IDENTIFY</span><ArrowRight size={12} /><span>CONTROL</span></div><small>Pilot logic is explicit and reproducible.</small></div><div className="user-line"><div className="avatar">AI</div><div><strong>PoC workspace</strong><span>Read-only demo mode</span></div></div></div>
     </aside>
     <main className="main-panel"><header className="topbar"><div className="topbar-title"><p className="eyebrow">QUOTE-TO-CASH / NORTH STAR</p><h1>{nav.find((item) => item.id === active)?.label ?? "Executive dashboard"}</h1></div><div className="topbar-actions"><Badge className="synthetic-badge"><span className="live-dot" /> SYNTHETIC DATA</Badge><Badge className="readiness-badge" title={getPhase8ReadinessDescription()}><ShieldCheck size={13} /> {getPhase8ReadinessLabel()}</Badge><Button variant="outline" size="sm" onClick={() => setActive("methodology")}><FileCheck2 size={15} /> Methodology</Button></div></header><div className="content">{renderView()}</div></main>

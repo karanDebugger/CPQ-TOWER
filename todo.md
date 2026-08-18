@@ -332,3 +332,11 @@
 - [x] Add regression coverage for Configure-to-Order continuity, authorization, and non-mutating AI boundaries
 - [x] Run tests, TypeScript, lint, production build, visual verification, and local health/readiness validation
 - [x] Update Configure capability/readiness artifacts, save a checkpoint, and report remaining limitations
+
+## Phase B — Pentair-aligned frontend transformation
+- [x] Research official public Pentair visual language and audit the current frontend against the brief
+- [x] Define a minimal brand-aligned design system and transformation scope without changing business logic
+- [x] Implement the shell, Configure priority polish, surfaces, status treatment, CTAs, charts, and responsive consistency without redesigning business functionality
+- [x] Add visual/regression coverage and verify the complete demo flow across desktop and mobile
+- [x] Update brand-alignment, demo-readiness, and production-boundary artifacts; save a checkpoint
+- [x] Deliver the frontend transformation status and explicit non-goals
