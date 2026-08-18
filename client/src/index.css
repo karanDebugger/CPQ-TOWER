@@ -313,3 +313,16 @@ input:hover, select:hover, textarea:hover { border-color: #a9c0ce; }
 
 /* Phase D responsive correction: keep scenario metrics inside the mobile canvas. */
 @media (max-width: 560px) { .pilot-grid { grid-template-columns: 1fr; min-width: 0; }.pilot-grid > * { min-width: 0; } }
+
+/* Phase 18 enterprise capability surfaces */
+.pricing-waterfall-section { background: linear-gradient(135deg, rgba(236,247,246,.72), rgba(248,250,252,.9)); border: 1px solid rgba(32,180,134,.18); }
+.waterfall-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-top: .85rem; }
+.waterfall-grid span { display: grid; gap: .22rem; padding: .7rem; border-radius: .65rem; background: rgba(255,255,255,.82); color: var(--muted); font-size: .72rem; }
+.waterfall-grid b { color: var(--navy); font-size: .84rem; }
+.exception-card-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .8rem; }
+.exception-card-actions button { min-height: 2.15rem; }
+@media (max-width: 720px) {
+  .waterfall-grid { grid-template-columns: 1fr; }
+  .exception-card-actions { align-items: stretch; flex-direction: column; }
+  .exception-card-actions button { width: 100%; justify-content: center; }
+}

@@ -374,3 +374,11 @@
 - [x] Implement hyphenated ARIA attribute names and focused regression coverage
 - [x] Run tests, TypeScript, lint, build, console/visual verification, and save a checkpoint
 - [x] Report the corrected warnings and preserved limitations
+
+## Freehand enterprise capability tranche
+- [x] Audit the current product and select the highest-value locally achievable capability tranche
+- [x] Define domain contracts for pricing waterfall, exception operations, adapter boundaries, traceability, and scenario evidence
+- [x] Implement the selected enterprise capability tranche across server contracts and the existing frontend
+- [x] Add deterministic regression coverage, authorization checks, synthetic boundaries, and responsive demo UX
+- [x] Run full validation, perform visual review, reconcile readiness artifacts, and save a checkpoint
+- [x] Deliver the new capability tranche and remaining production limitations in Hinglish
