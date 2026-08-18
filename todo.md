@@ -368,3 +368,9 @@
 ## Phase E follow-up accessibility contract
 - [x] Define and wire a shared navigation accessibility contract
 - [x] Add regression coverage, rerun local validation, and save the follow-up checkpoint
+
+## ARIA warning correction
+- [x] Inspect the shared accessibility contract and its React DOM usage
+- [x] Implement hyphenated ARIA attribute names and focused regression coverage
+- [x] Run tests, TypeScript, lint, build, console/visual verification, and save a checkpoint
+- [x] Report the corrected warnings and preserved limitations

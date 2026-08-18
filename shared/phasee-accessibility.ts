@@ -1,13 +1,13 @@
 export type NavigationAccessibility = {
-  ariaLabel: string;
-  ariaCurrent: "page" | undefined;
+  "aria-label": string;
+  "aria-current": "page" | undefined;
   title: string;
 };
 
 export function getNavigationAccessibility(label: string, isCurrent: boolean): NavigationAccessibility {
   return {
-    ariaLabel: label,
-    ariaCurrent: isCurrent ? "page" : undefined,
+    "aria-label": label,
+    "aria-current": isCurrent ? "page" : undefined,
     title: label,
   };
 }
