@@ -1,0 +1,3 @@
+# Configure visual findings
+
+The desktop review shows the Configure workspace has a clear hierarchy: synthetic boundary and readiness badge in the shell, configuration context, explicit `VALID · ready to review` state, grouped option controls, and a deterministic validation panel. The mobile full-page review shows the same workflow remains readable at 390×844; the pricing preview stacks its breakdown rows without horizontal clipping, and the existing governance/version panels remain reachable below the builder. The long page is intentional for a workflow workspace rather than a viewport-fit dashboard. No visual defect required a layout redesign.

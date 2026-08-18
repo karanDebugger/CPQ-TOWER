@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SYNTHETIC_CONFIGURATION_DEFAULTS, buildSyntheticPricingHandoff, configurationSignature, createConfigurationAuditEvent, getConfigurationAdvisory, validateSyntheticConfiguration } from "@shared/phase16-configure";
+import { SYNTHETIC_CONFIGURATION_DEFAULTS, buildSyntheticPricingHandoff, configurationSignature, createConfigurationAuditEvent, getConfigurationAdvisory, getSyntheticPricingBreakdown, validateSyntheticConfiguration } from "@shared/phase16-configure";
 
 const defaults = SYNTHETIC_CONFIGURATION_DEFAULTS;
 
@@ -7,6 +7,7 @@ describe("Phase 16 synthetic Configure workflow", () => {
   it("accepts the default synthetic configuration", () => {
     const result = validateSyntheticConfiguration(defaults);
     expect(result.valid).toBe(true);
+    expect(result.state).toBe("VALID");
     expect(result.completeness).toBe(100);
     expect(result.errors).toEqual([]);
   });
@@ -14,6 +15,7 @@ describe("Phase 16 synthetic Configure workflow", () => {
   it("blocks missing required configuration", () => {
     const result = validateSyntheticConfiguration({ ...defaults, capacityGpm: null, warrantyYears: null });
     expect(result.valid).toBe(false);
+    expect(result.state).toBe("INCOMPLETE");
     expect(result.errors.join(" ")).toContain("Capacity");
     expect(result.errors.join(" ")).toContain("Warranty");
   });
@@ -21,6 +23,7 @@ describe("Phase 16 synthetic Configure workflow", () => {
   it("detects incompatible synthetic options", () => {
     const result = validateSyntheticConfiguration({ ...defaults, material: "Cast iron", efficiencyClass: "IE5" });
     expect(result.valid).toBe(false);
+    expect(result.state).toBe("INVALID");
     expect(result.errors[0]).toContain("incompatible");
   });
 
@@ -28,6 +31,22 @@ describe("Phase 16 synthetic Configure workflow", () => {
     const result = validateSyntheticConfiguration({ ...defaults, serviceOption: "Remote monitoring", accessories: [] });
     expect(result.valid).toBe(false);
     expect(result.dependencies).toContain("Service option → Telemetry kit");
+  });
+
+  it("classifies a warning without blocking a complete configuration", () => {
+    const result = validateSyntheticConfiguration({ ...defaults, warrantyYears: 10, serviceOption: "Standard service" });
+    expect(result.valid).toBe(true);
+    expect(result.state).toBe("WARNING");
+    expect(result.warnings[0]).toContain("10-year warranty");
+  });
+
+  it("creates a deterministic pricing breakdown and responds to priced option changes", () => {
+    const base = getSyntheticPricingBreakdown(defaults);
+    const changed = getSyntheticPricingBreakdown({ ...defaults, material: "Duplex stainless", motorSpec: "11 kW", accessories: [...defaults.accessories, "Telemetry kit"] });
+    expect(base.finalPrice).toBeGreaterThan(base.basePrice);
+    expect(changed.finalPrice).toBeGreaterThan(base.finalPrice);
+    expect(changed.pricedFields).toContain("Material");
+    expect(changed.nonPricedFields).toContain("Warranty");
   });
 
   it("creates a deterministic successful pricing handoff", () => {

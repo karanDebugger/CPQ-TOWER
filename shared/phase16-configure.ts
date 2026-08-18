@@ -11,8 +11,11 @@ export type SyntheticConfiguration = {
   warrantyYears: number | null;
 };
 
+export type ConfigurationState = "VALID" | "WARNING" | "INVALID" | "INCOMPLETE";
+
 export type ConfigurationValidation = {
   valid: boolean;
+  state: ConfigurationState;
   completeness: number;
   errors: string[];
   warnings: string[];
@@ -83,23 +86,40 @@ export function validateSyntheticConfiguration(configuration: SyntheticConfigura
   if (configuration.warrantyYears === 10 && configuration.serviceOption === "Standard service") warnings.push("A 10-year warranty with Standard service is a synthetic review warning; Preventive service is recommended.");
   if (configuration.accessories.includes("Variable frequency drive") && (configuration.capacityGpm ?? 0) < 80) warnings.push("Variable frequency drive is allowed but may be oversized for this synthetic capacity.");
   const completed = required.filter(([, value]) => value !== null && value !== "" && value !== undefined).length;
-  return { valid: errors.length === 0, completeness: Math.round(completed / required.length * 100), errors, warnings, dependencies };
+  const completeness = Math.round(completed / required.length * 100);
+  const state: ConfigurationState = completeness < 100 ? "INCOMPLETE" : errors.length ? "INVALID" : warnings.length ? "WARNING" : "VALID";
+  return { valid: errors.length === 0 && completeness === 100, state, completeness, errors, warnings, dependencies };
 }
 
 function stableHash(value: string) {
   return Array.from(value).reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) >>> 0, 7).toString(16).toUpperCase().slice(0, 8);
 }
 
+export function getSyntheticPricingBreakdown(configuration: SyntheticConfiguration) {
+  const basePrice = (configuration.capacityGpm ?? 0) * 42;
+  const materialFactor = configuration.material === "Duplex stainless" ? 1.35 : configuration.material === "Stainless steel" ? 1.18 : 1;
+  const motorFactor = configuration.motorSpec === "18.5 kW" ? 1.3 : configuration.motorSpec === "11 kW" ? 1.18 : 1;
+  const materialAdjustment = basePrice * (materialFactor - 1);
+  const motorAdjustment = basePrice * materialFactor * (motorFactor - 1);
+  const accessoryAdjustment = configuration.accessories.length * 275;
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return {
+    basePrice: round(basePrice),
+    materialAdjustment: round(materialAdjustment),
+    motorAdjustment: round(motorAdjustment),
+    accessoryAdjustment: round(accessoryAdjustment),
+    finalPrice: round(basePrice + materialAdjustment + motorAdjustment + accessoryAdjustment),
+    pricedFields: ["Capacity (GPM)", "Material", "Motor specification", "Accessories"],
+    nonPricedFields: ["Efficiency class", "Service option", "Warranty"],
+  } as const;
+}
+
 export function buildSyntheticPricingHandoff(configuration: SyntheticConfiguration) {
   const validation = validateSyntheticConfiguration(configuration);
   if (!validation.valid) return { ok: false as const, validation, configurationId: configuration.configurationId, handoffId: null, quoteId: null, pricedAmount: null, downstreamState: "BLOCKED" as const };
-  const base = (configuration.capacityGpm ?? 0) * 42;
-  const materialAdjustment = configuration.material === "Duplex stainless" ? 1.35 : configuration.material === "Stainless steel" ? 1.18 : 1;
-  const motorAdjustment = configuration.motorSpec === "18.5 kW" ? 1.3 : configuration.motorSpec === "11 kW" ? 1.18 : 1;
-  const accessoryAdjustment = configuration.accessories.length * 275;
-  const pricedAmount = Math.round((base * materialAdjustment * motorAdjustment + accessoryAdjustment) * 100) / 100;
+  const pricing = getSyntheticPricingBreakdown(configuration);
   const signature = stableHash(configurationSignature(configuration));
-  return { ok: true as const, validation, configurationId: configuration.configurationId, handoffId: `HANDOFF-${signature}`, quoteId: `SYN-Q-${signature}`, pricedAmount, downstreamState: "READY_FOR_APPROVAL" as const };
+  return { ok: true as const, validation, configurationId: configuration.configurationId, handoffId: `HANDOFF-${signature}`, quoteId: `SYN-Q-${signature}`, pricedAmount: pricing.finalPrice, downstreamState: "READY_FOR_APPROVAL" as const };
 }
 
 export function createConfigurationAuditEvent(configurationId: string, actor: string, role: string, field: string, previousValue: unknown, newValue: unknown, occurredAt = "2026-08-18T00:00:00.000Z"): ConfigurationAuditEvent {

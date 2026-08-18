@@ -201,3 +201,14 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.03e
   .filter-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .filter-selects select { height: 32px; padding: 0 6px; font-size: 10px; }
 }
+
+
+/* Phase A Configure enhancement: deterministic pricing preview. */
+.pricing-preview { display: grid; gap: 10px; margin-top: 14px; padding: 13px; border: 1px solid #d6e6ef; border-radius: 10px; background: #f7fbfd; }
+.pricing-preview.blocked { border-color: #efd4d4; background: #fff8f8; }
+.pricing-preview small { color: #748397; font-size: 10px; line-height: 1.45; }
+.pricing-breakdown { display: grid; gap: 7px; color: #607087; font-size: 11px; }
+.pricing-breakdown span, .pricing-breakdown > strong { display: flex; justify-content: space-between; gap: 12px; }
+.pricing-breakdown b { color: #304762; font-family: 'Space Grotesk', sans-serif; }
+.pricing-breakdown > strong { border-top: 1px solid #dfe9ef; padding-top: 9px; color: #1a876d; }
+@media (max-width: 560px) { .pricing-breakdown span, .pricing-breakdown > strong { align-items: flex-start; flex-direction: column; gap: 2px; } }

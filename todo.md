@@ -324,3 +324,11 @@
 - [x] Implement only narrowly scoped UI/UX, navigation, state, and messaging hardening fixes without redesigning the project
 - [x] Add regression coverage for locally verifiable fixes and run tests, TypeScript, lint, build, visual verification, and local health/readiness validation
 - [x] Update demo-readiness documentation, save the hardening checkpoint, and report remaining limitations
+
+## Configure Final Enhancement brief
+- [x] Compare the attached Configure brief with the existing Configure and CPQ journey implementation
+- [x] Define the minimal supported Configure enhancement scope and intentional deferrals
+- [x] Implement supported Configure validation, pricing preview, version trace, and workflow clarity improvements without redesigning stable functionality
+- [x] Add regression coverage for Configure-to-Order continuity, authorization, and non-mutating AI boundaries
+- [x] Run tests, TypeScript, lint, production build, visual verification, and local health/readiness validation
+- [x] Update Configure capability/readiness artifacts, save a checkpoint, and report remaining limitations
