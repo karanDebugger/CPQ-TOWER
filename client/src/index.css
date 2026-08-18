@@ -347,3 +347,16 @@ input:hover, select:hover, textarea:hover { border-color: #a9c0ce; }
 .scenario-compare span { display: grid; gap: .2rem; padding: .65rem; border-radius: .6rem; background: rgba(255,255,255,.82); color: var(--muted); font-size: .7rem; }
 .scenario-compare b { color: var(--navy); font-size: .78rem; }
 @media (max-width: 720px) { .scenario-compare { grid-template-columns: 1fr; } }
+
+/* Phase 20 Enterprise Cockpit */
+.enterprise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.enterprise-grid .card { min-width: 0; }
+.enterprise-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem 0; border-bottom: 1px solid rgba(21,65,99,.1); color: var(--navy); font-size: .78rem; }
+.enterprise-row:last-child { border-bottom: 0; }
+.enterprise-row div { display: grid; gap: .2rem; }
+.enterprise-row small { color: var(--muted); font-size: .7rem; }
+.enterprise-list { display: grid; gap: .35rem; }
+.role-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.forecast-list { display: grid; gap: .1rem; }
+.boundary-card { margin-top: 1rem; background: linear-gradient(135deg, rgba(239,247,250,.96), rgba(255,255,255,.96)); }
+@media (max-width: 760px) { .enterprise-grid { grid-template-columns: 1fr; } }

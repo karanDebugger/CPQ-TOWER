@@ -390,3 +390,11 @@
 - [x] Add deterministic tests, authorization checks, synthetic labels, responsive UX, and scenario safeguards
 - [x] Run full validation, update upgrade/readiness artifacts, and save a checkpoint
 - [x] Deliver the implemented upgrade slice and explicit deferred roadmap in Hinglish
+
+## Remaining enterprise upgrades
+- [x] Audit remaining roadmap items and prioritize the locally achievable tranche
+- [x] Implement rule authoring, approval matrix, saved views, bulk workflow, and role-workspace foundations
+- [x] Implement AI evaluation, intervention simulation, forecasting, and explainability foundations
+- [x] Add durable trace, adapter, observability, security-pipeline, and enterprise-identity contracts without production activation
+- [x] Add regression tests, responsive UX verification, documentation, and readiness reconciliation
+- [x] Validate locally, checkpoint the tranche, and deliver the remaining-upgrade status in Hinglish
