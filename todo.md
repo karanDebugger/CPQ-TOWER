@@ -398,3 +398,9 @@
 - [x] Add durable trace, adapter, observability, security-pipeline, and enterprise-identity contracts without production activation
 - [x] Add regression tests, responsive UX verification, documentation, and readiness reconciliation
 - [x] Validate locally, checkpoint the tranche, and deliver the remaining-upgrade status in Hinglish
+
+## GitHub repository delivery
+- [ ] Inspect the supplied GitHub repository and local repository state
+- [ ] Prepare a safe Git commit and remote configuration for the validated checkpoint
+- [ ] Push the project to GitHub and verify the remote branch
+- [ ] Report the GitHub push outcome and any required user authentication step
