@@ -348,3 +348,11 @@
 - [x] Add regression coverage and perform full desktop/tablet/mobile visual and functional review
 - [x] Update Phase C documentation and readiness artifacts, save checkpoint, and retain external blockers
 - [x] Deliver Phase C implementation status and explicit non-goals
+
+## Phase D — Whole-website Pentair-style frontend transformation
+- [x] Audit every existing route, shared component, and responsive surface against the Phase D brief
+- [x] Define the whole-website design-system contract and transformation priorities without changing business logic
+- [x] Implement shared visual-system and shell improvements across all modules, with Configure as the priority workflow
+- [x] Complete responsive and route-by-route visual verification, add regression coverage, and fix confirmed frontend defects
+- [x] Run full validation, update Phase D readiness documentation, and save a checkpoint
+- [x] Deliver the whole-website transformation status and remaining limitations

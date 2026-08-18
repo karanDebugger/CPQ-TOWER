@@ -282,3 +282,34 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 /* Phase C responsive correction: keep the operational exception queue readable on small screens. */
 @media (max-width: 900px) { .exception-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .exception-grid { grid-template-columns: 1fr; } }
+
+
+/* Phase D — whole-website industrial design-system contract. */
+:root { --pt-navy: #163f5f; --pt-navy-deep: #123653; --pt-blue: #2d7fa8; --pt-teal: #1da188; --pt-green: #168c6d; --pt-canvas: #f4f7f9; --pt-surface: #ffffff; --pt-line: #dfe7ec; --pt-ink: #20364d; --pt-muted: #738397; --pt-shadow: 0 8px 22px rgba(24, 54, 79, .06); --pt-radius: 8px; }
+body { background: var(--pt-canvas); }
+.topbar { background: rgba(255,255,255,.96); box-shadow: 0 1px 0 rgba(22,63,95,.04); }
+.content { max-width: 1600px; padding-top: 31px; }
+.card, .exception-card { border-radius: var(--pt-radius); border-color: var(--pt-line); box-shadow: var(--pt-shadow); }
+.card-header { border-bottom: 1px solid transparent; }
+.section-heading h2, .topbar-title h1, .card-title { color: var(--pt-ink); }
+.section-heading p:last-child, .topbar-title .eyebrow { color: var(--pt-muted); }
+button, input, select, textarea { border-radius: 6px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .nav-item:focus-visible, .data-table tbody tr:focus-visible { outline: 2px solid #37b59a; outline-offset: 2px; }
+input, select, textarea { border-color: var(--pt-line); background: var(--pt-surface); color: var(--pt-ink); }
+input:hover, select:hover, textarea:hover { border-color: #a9c0ce; }
+.data-table th { background: #f7fafb; color: #6e8190; }
+.data-table td { border-top-color: #e8eef2; }
+.data-table tbody tr:hover { background: #eff7f7; }
+.synthetic-badge, .enabled-badge, .queue-badge { background: #e4f6f1; color: var(--pt-green); }
+.model-badge { background: #edf4f8; color: #356b89; }
+.simulated-badge, .warning-badge { background: #fff3df; color: #a66b17; }
+.critical-badge { background: #fceceb; color: #b44f4f; }
+.link-button, .exception-action { color: var(--pt-blue); }
+.card-content, .table-toolbar, .filter-panel, .pagination-bar { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+@media (max-width: 900px) { .content { padding-left: 22px; padding-right: 22px; }.section-heading { align-items: flex-start; flex-direction: column; gap: 9px; }.dashboard-grid, .two-col, .business-grid, .method-grid, .assistant-grid { grid-template-columns: 1fr; }.breakdown-grid, .boundary-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .topbar { padding: 0 18px; }.topbar-actions { gap: 6px; }.topbar-actions > *:not(.synthetic-badge):not(.enabled-badge) { display: none; }.content { padding: 22px 14px 36px; }.hero-strip { padding: 22px 18px; }.hero-stat { display: none; }.metric-grid, .pilot-grid, .rules-grid, .breakdown-grid, .boundary-columns { grid-template-columns: 1fr 1fr; gap: 9px; }.card-header { padding: 15px 15px 8px; }.card-content { padding: 15px; }.table-toolbar { flex-direction: column; gap: 10px; }.search-input { width: 100%; } }
+
+
+/* Phase D responsive correction: keep scenario metrics inside the mobile canvas. */
+@media (max-width: 560px) { .pilot-grid { grid-template-columns: 1fr; min-width: 0; }.pilot-grid > * { min-width: 0; } }
