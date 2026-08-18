@@ -364,3 +364,7 @@
 - [x] Add focused regression coverage and complete route, desktop/mobile, and local functional verification
 - [x] Run full validation, update Phase E documentation/readiness artifacts, and save a checkpoint
 - [x] Deliver Phase E status, routes reviewed, validation evidence, and remaining external blockers
+
+## Phase E follow-up accessibility contract
+- [x] Define and wire a shared navigation accessibility contract
+- [x] Add regression coverage, rerun local validation, and save the follow-up checkpoint
