@@ -340,3 +340,11 @@
 - [x] Add visual/regression coverage and verify the complete demo flow across desktop and mobile
 - [x] Update brand-alignment, demo-readiness, and production-boundary artifacts; save a checkpoint
 - [x] Deliver the frontend transformation status and explicit non-goals
+
+## Phase C — Pentair-style visual design and Configure experience
+- [x] Audit the current Phase B frontend and map Phase C requirements to genuine local gaps
+- [x] Define the minimal Phase C design system and Configure workspace scope with intentional deferrals
+- [x] Implement Configure workspace hierarchy and cross-screen design-system refinements without changing business logic
+- [x] Add regression coverage and perform full desktop/tablet/mobile visual and functional review
+- [x] Update Phase C documentation and readiness artifacts, save checkpoint, and retain external blockers
+- [x] Deliver Phase C implementation status and explicit non-goals

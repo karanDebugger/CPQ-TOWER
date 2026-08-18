@@ -257,3 +257,28 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .cpq-journey-card { border-top-color: #b9dcd5; }
 .journey-trace { border-left-color: #8acfc0; }
 @media (max-width: 800px) { .nav-section-label { padding-top: 9px; } }
+
+
+/* Phase C — Configure workspace hierarchy. */
+.synthetic-config-layout { grid-template-columns: 154px minmax(0, 1fr); align-items: start; }
+.config-rail { display: grid; gap: 4px; align-content: start; padding: 4px 8px 0 0; border-right: 1px solid var(--pentair-line); }
+.config-rail .eyebrow { margin: 0 0 4px; }
+.config-rail-item { display: block; padding: 8px 9px; color: #6f8494; font-size: 10px; border-left: 2px solid transparent; }
+.config-rail-item.active { color: var(--pentair-navy); background: #e9f5f2; border-left-color: var(--pentair-green); font-weight: 700; }
+.config-main-panel { min-width: 0; }
+.config-live-summary { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--pentair-line); background: #fff; border-radius: 6px; }
+.config-live-summary .eyebrow { margin-bottom: 2px; }
+.config-live-summary div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid #edf2f4; padding-bottom: 6px; }
+.config-live-summary div:last-child { border-bottom: 0; padding-bottom: 0; }
+.config-live-summary span { color: #7b8d9a; font-size: 10px; }
+.config-live-summary b { color: var(--pentair-ink); font-size: 10px; text-align: right; }
+.synthetic-config-card .card-header { padding-bottom: 14px; }
+.synthetic-config-card .config-fields label { color: #557085; font-weight: 600; }
+.synthetic-config-card .config-fields label::after { content: ""; }
+@media (max-width: 900px) { .synthetic-config-layout { grid-template-columns: 1fr; }.config-rail { display: flex; overflow-x: auto; gap: 4px; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--pentair-line); }.config-rail .eyebrow { flex: 0 0 auto; align-self: center; margin-right: 4px; }.config-rail-item { flex: 0 0 auto; white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; }.config-rail-item.active { border-bottom-color: var(--pentair-green); border-left: 0; } }
+@media (max-width: 560px) { .config-live-summary div { align-items: flex-start; flex-direction: column; gap: 2px; }.config-live-summary b { text-align: left; } }
+
+
+/* Phase C responsive correction: keep the operational exception queue readable on small screens. */
+@media (max-width: 900px) { .exception-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .exception-grid { grid-template-columns: 1fr; } }
