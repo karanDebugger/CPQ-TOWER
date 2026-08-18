@@ -382,3 +382,11 @@
 - [x] Add deterministic regression coverage, authorization checks, synthetic boundaries, and responsive demo UX
 - [x] Run full validation, perform visual review, reconcile readiness artifacts, and save a checkpoint
 - [x] Deliver the new capability tranche and remaining production limitations in Hinglish
+
+## Enterprise upgrade implementation tranche
+- [x] Audit the current Phase 18 tranche and define the first locally achievable upgrade slice
+- [x] Define margin, exception workflow, timeline, scenario, role, and adapter contracts
+- [x] Implement the Quote Control Workbench slice across server and existing frontend surfaces
+- [x] Add deterministic tests, authorization checks, synthetic labels, responsive UX, and scenario safeguards
+- [x] Run full validation, update upgrade/readiness artifacts, and save a checkpoint
+- [x] Deliver the implemented upgrade slice and explicit deferred roadmap in Hinglish

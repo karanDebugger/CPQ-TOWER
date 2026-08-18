@@ -16,6 +16,7 @@ import { DEFAULT_CONFIGURE_RULES, configureAuditSummary, createConfigureVersion,
 import { SYNTHETIC_CONFIGURATION_DEFAULTS, SYNTHETIC_CONFIGURATION_OPTIONS, buildSyntheticPricingHandoff, createConfigurationAuditEvent, getConfigurationAdvisory, validateSyntheticConfiguration } from "@shared/phase16-configure";
 import { canApproveJourney, canHandoffJourney, canRejectJourney, transitionJourney, type SyntheticQuoteJourney } from "@shared/phase17-cpq-journey";
 import { getExceptionOperationResult, getPricingWaterfall, SYNTHETIC_ADAPTER_BOUNDARY, type ExceptionOperation } from "@shared/phase18-enterprise";
+import { buildQuoteTimeline, buildScenarioComparison, FUTURE_PRODUCTION_BOUNDARY, getMarginWaterfall, workbenchAuditLabel, type WorkbenchOperation } from "@shared/phase19-workbench";
 
 const quotes = generateQuotes(10000, 42);
 const scopeQuotes = quotes.filter((row) => row.productFamily === PILOT_SCOPE.productFamily && row.channel === PILOT_SCOPE.channel && row.region === PILOT_SCOPE.region && row.quoteType === PILOT_SCOPE.quoteType);
@@ -79,12 +80,16 @@ export const appRouter = router({
       if (!row) return null;
       return { quoteId: row.quoteId, waterfall: getPricingWaterfall(row), adapterBoundary: SYNTHETIC_ADAPTER_BOUNDARY };
     }),
-    exceptionOperation: permissionProcedure("manage:exceptions").input(z.object({ quoteId: z.string(), operation: z.enum(["TRIAGE", "ASSIGN", "REQUEST_ACTION", "RESOLVE"]), reason: z.string().min(3).max(500), correlationId: z.string().min(8) })).mutation(({ input, ctx }) => {
+    marginWaterfall: publicProcedure.input(z.object({ quoteId: z.string() })).query(({ input }) => { const row = quotes.find((quote) => quote.quoteId === input.quoteId); if (!row) return null; return { quoteId: row.quoteId, margin: getMarginWaterfall(row), boundary: FUTURE_PRODUCTION_BOUNDARY }; }),
+    quoteTimeline: publicProcedure.input(z.object({ quoteId: z.string() })).query(({ input }) => { const row = quotes.find((quote) => quote.quoteId === input.quoteId); if (!row) return null; return { quoteId: row.quoteId, events: buildQuoteTimeline(row), syntheticOnly: true as const }; }),
+    scenarioComparison: publicProcedure.input(z.object({ quoteId: z.string().optional() })).query(({ input }) => { const row = input.quoteId ? quotes.find((quote) => quote.quoteId === input.quoteId) : scopeQuotes[0]; if (!row) return null; const margin = getMarginWaterfall(row); return buildScenarioComparison({ exceptionRate: row.exceptionFlag ? 100 : 0, cycleTimeHours: row.approvalAgeHours, grossMarginPercent: margin.grossMarginPercent }); }),
+    exceptionOperation: permissionProcedure("manage:exceptions").input(z.object({ quoteId: z.string(), operation: z.enum(["TRIAGE", "ASSIGN", "REQUEST_ACTION", "RESOLVE", "CLOSE"]), reason: z.string().min(3).max(500), correlationId: z.string().min(8) })).mutation(({ input, ctx }) => {
       const row = scopeQuotes.find((quote) => quote.quoteId === input.quoteId);
       if (!row || !row.exceptionFlag || !row.exceptionType) return { ok: false as const, error: "Synthetic exception not found or not actionable." };
       const from = row.approvalStatus === "Pending" ? "OPEN" : "TRIAGED";
       const transition = persistExceptionTransition({ externalId: `SYN-${row.quoteId}`, quoteId: row.quoteId, from, to: input.operation === "TRIAGE" ? "TRIAGED" : input.operation === "ASSIGN" ? "ASSIGNED" : input.operation === "REQUEST_ACTION" ? "ACTION_REQUIRED" : "RESOLVED", reason: input.reason, correlationId: input.correlationId, actorId: ctx.user.openId });
-      return { ok: true as const, quoteId: row.quoteId, operation: getExceptionOperationResult(input.operation as ExceptionOperation, row.exceptionType, getRisk(row, scopeQuotes).level), audit: transition, syntheticOnly: true as const };
+      const operation = input.operation === "CLOSE" ? "RESOLVE" : input.operation as ExceptionOperation;
+      return { ok: true as const, quoteId: row.quoteId, operation: getExceptionOperationResult(operation, row.exceptionType, getRisk(row, scopeQuotes).level), audit: transition, workbenchAudit: workbenchAuditLabel(input.operation as WorkbenchOperation, row.quoteId, row.exceptionType, getRisk(row, scopeQuotes).level), syntheticOnly: true as const };
     }),
     quote: publicProcedure.input(z.object({ quoteId: z.string() })).query(({ input }) => {
       const row = quotes.find((quote) => quote.quoteId === input.quoteId);

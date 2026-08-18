@@ -326,3 +326,24 @@ input:hover, select:hover, textarea:hover { border-color: #a9c0ce; }
   .exception-card-actions { align-items: stretch; flex-direction: column; }
   .exception-card-actions button { width: 100%; justify-content: center; }
 }
+
+/* Phase 19 Quote Control Workbench */
+.margin-waterfall-section { background: linear-gradient(135deg, rgba(243,248,250,.95), rgba(255,255,255,.96)); border: 1px solid rgba(21,65,99,.14); }
+.timeline-section { background: rgba(250,252,253,.92); }
+.quote-timeline { display: grid; gap: .55rem; margin-top: .85rem; }
+.timeline-event { display: flex; align-items: flex-start; gap: .65rem; padding: .55rem .65rem; border-left: 2px solid #cdd9df; }
+.timeline-event.complete { border-left-color: #20b486; }
+.timeline-event.current { border-left-color: #d9a441; }
+.timeline-event.blocked { border-left-color: #d35d5d; }
+.timeline-dot { flex: 0 0 .55rem; width: .55rem; height: .55rem; margin-top: .25rem; border-radius: 999px; background: #aebdc5; }
+.timeline-event.complete .timeline-dot { background: #20b486; }
+.timeline-event.current .timeline-dot { background: #d9a441; }
+.timeline-event.blocked .timeline-dot { background: #d35d5d; }
+.timeline-event div { display: grid; gap: .15rem; }
+.timeline-event b { color: var(--navy); font-size: .78rem; }
+.timeline-event small { color: var(--muted); font-size: .72rem; }
+.scenario-section { background: linear-gradient(135deg, rgba(255,248,232,.72), rgba(255,255,255,.96)); border: 1px solid rgba(217,164,65,.2); }
+.scenario-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: .85rem; }
+.scenario-compare span { display: grid; gap: .2rem; padding: .65rem; border-radius: .6rem; background: rgba(255,255,255,.82); color: var(--muted); font-size: .7rem; }
+.scenario-compare b { color: var(--navy); font-size: .78rem; }
+@media (max-width: 720px) { .scenario-compare { grid-template-columns: 1fr; } }
