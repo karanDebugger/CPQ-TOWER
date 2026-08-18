@@ -193,3 +193,10 @@ This increment remains inside the synthetic-only boundary. Journey records are i
 The final local review from checkpoint `96bf1c93` completed successfully. The only confirmed reviewer-flow issue was the direct `?view=quotes` link resolving to the dashboard instead of the existing Quote Explorer. A shared initial-view normalization contract now maps that alias to `explorer`; the correction is covered by regression tests and direct visual verification. No KPI, synthetic data, control, pricing, approval, order, or readiness calculations changed.
 
 Final local evidence: 88 Vitest tests passed, TypeScript passed, scoped lint passed, production build passed with the existing informational bundle-size warning, and 400 local health/readiness requests passed with 0% errors and 20.53ms p95. The project remains synthetic-only, DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED. Historical external prerequisites and unresolved dependency/security decisions remain BLOCKED / EXTERNAL / RED.
+
+
+## Final CPQ demo-readiness hardening
+
+The final local demo-hardening pass from checkpoint `20359803` completed without architecture or strategy changes. The protected `?view=controls` deep link now survives the authentication-loading window and falls back only after access is known. The mobile Quote Explorer toolbar now stacks search/date controls and uses a two-column filter grid to avoid clipped inputs; the table retains horizontal scrolling for its wide evidence surface. Existing `?view=quotes` normalization, Configure workflow, synthetic labels, diagnostic/non-causal wording, and AI boundaries remain intact.
+
+Validation passed with 89 Vitest tests, TypeScript, scoped lint, production build, desktop and 390×844 mobile visual verification, and 400 local health/readiness requests at 0% errors and 20.41ms p95. The project remains synthetic-only, DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED. Authenticated E2E, disposable database, dependency remediation/risk acceptance, hosted Gitleaks/Trivy, and sustained benchmark/soak requirements remain BLOCKED / EXTERNAL / RED.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, normalizeInitialView, shouldResetQuotePage } from "@shared/phase8";
+import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, normalizeInitialView, shouldPreserveDeepLink, shouldResetQuotePage } from "@shared/phase8";
 import { getExceptionEmptyState, getExplorerPageAfterSort, getMetricShortcutView, getParetoExplorerFilter, toggleSort } from "@shared/phase9";
 import { getActiveFilterLabels, getDrilldownContextLabel } from "@shared/phase10";
 import type { ConfigureInput } from "@shared/phase11";
@@ -44,7 +44,7 @@ function SectionHeader({ eyebrow, title, description, action }: { eyebrow: strin
 function RiskBadge({ level }: { level: string }) { return <Badge className={`risk-badge ${level.toLowerCase()}`}>{level}</Badge>; }
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const isAdmin = user?.role === "admin";
   const nav = useMemo(() => controlTowerNav.filter((item) => item.id !== "controls" || isAdmin), [isAdmin]);
   const [active, setActive] = useState(() => normalizeInitialView(new URLSearchParams(window.location.search).get("view")));
@@ -84,7 +84,7 @@ export default function Home() {
   const data = overview.data;
   const filteredQuotes = pagedQuotes.data?.rows ?? quotes.data ?? [];
   const highRisk = useMemo(() => (data?.recentExceptions ?? []).filter((row) => row.risk.level === "HIGH").slice(0, 6), [data]);
-  useEffect(() => { if (!nav.some((item) => item.id === active)) setActive("dashboard"); }, [active, nav]);
+  useEffect(() => { const isVisible = nav.some((item) => item.id === active); if (!isVisible && !shouldPreserveDeepLink(active, authLoading, isVisible)) setActive("dashboard"); }, [active, authLoading, nav]);
   const querySignature = `${search}|${JSON.stringify(filters)}`;
   const previousQuerySignature = useRef(querySignature);
   useEffect(() => { if (shouldResetQuotePage(previousQuerySignature.current, querySignature)) setQuotePage(1); previousQuerySignature.current = querySignature; }, [querySignature]);

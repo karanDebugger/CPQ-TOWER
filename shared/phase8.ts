@@ -23,6 +23,10 @@ export function normalizeInitialView(view: string | null) {
   return view ?? "dashboard";
 }
 
+export function shouldPreserveDeepLink(active: string, authLoading: boolean, isVisible: boolean) {
+  return authLoading && active !== "dashboard" && !isVisible;
+}
+
 export function shouldResetQuotePage(previousQuery: string, nextQuery: string) {
   return previousQuery !== nextQuery;
 }

@@ -318,3 +318,9 @@
 - [x] Implement only narrowly scoped presentation or reviewer-flow corrections supported by local review
 - [x] Add focused regression coverage and run the complete available local validation suite
 - [x] Update demo-readiness artifacts, save the final local-review checkpoint, and report remaining limitations
+
+## Final CPQ demo-readiness hardening
+- [x] Audit Dashboard → Quote Explorer → Exceptions → Root Cause/Pareto → Decision Support → Controls → Configure and responsive states for confirmed local issues
+- [x] Implement only narrowly scoped UI/UX, navigation, state, and messaging hardening fixes without redesigning the project
+- [x] Add regression coverage for locally verifiable fixes and run tests, TypeScript, lint, build, visual verification, and local health/readiness validation
+- [x] Update demo-readiness documentation, save the hardening checkpoint, and report remaining limitations

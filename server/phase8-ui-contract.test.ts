@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, normalizeInitialView, PHASE8_READINESS, shouldResetQuotePage } from "@shared/phase8";
+import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, normalizeInitialView, PHASE8_READINESS, shouldPreserveDeepLink, shouldResetQuotePage } from "@shared/phase8";
 
 describe("Phase 8 readiness UI contract", () => {
   it("keeps the demo and production decisions distinct", () => {
@@ -22,6 +22,13 @@ describe("Phase 8 readiness UI contract", () => {
     expect(normalizeInitialView("quotes")).toBe("explorer");
     expect(normalizeInitialView("configure")).toBe("configure");
     expect(normalizeInitialView(null)).toBe("dashboard");
+  });
+
+  it("preserves a protected deep link while auth is resolving", () => {
+    expect(shouldPreserveDeepLink("controls", true, false)).toBe(true);
+    expect(shouldPreserveDeepLink("controls", false, false)).toBe(false);
+    expect(shouldPreserveDeepLink("dashboard", true, false)).toBe(false);
+    expect(shouldPreserveDeepLink("controls", true, true)).toBe(false);
   });
 
   it("resets quote pagination only when the query changes", () => {
