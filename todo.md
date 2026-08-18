@@ -312,3 +312,9 @@
 - [x] Add deterministic end-to-end flow tests and preserve existing dashboard/control regressions
 - [x] Run Vitest, TypeScript, scoped lint, production build, visual verification, and local health/readiness validation
 - [x] Update CPQ journey/readiness artifacts, save a checkpoint, and report remaining limitations
+
+## Final local review and demo-polish
+- [x] Review dashboard, Configure journey, quote detail, and readiness messaging for confirmed demo-polish issues
+- [x] Implement only narrowly scoped presentation or reviewer-flow corrections supported by local review
+- [x] Add focused regression coverage and run the complete available local validation suite
+- [x] Update demo-readiness artifacts, save the final local-review checkpoint, and report remaining limitations

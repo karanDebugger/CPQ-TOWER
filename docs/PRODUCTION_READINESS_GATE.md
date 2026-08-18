@@ -186,3 +186,10 @@ This increment does not alter the production gate. The project remains **DEMO-RE
 The Configure baseline now drives a coherent local synthetic journey through **Configure → Quote → Approval → Order**. Valid configurations produce deterministic modelled prices and stable synthetic quote IDs. Protected Admin actions can request approval, approve or reject pending quotes, and hand approved quotes to a simulated order state. The Configure workspace shows the quoted price, quote state, approval decision, order readiness, actors/roles, event detail, and complete synthetic trace. The implementation and matrix are recorded in `docs/PHASE_17_CPQ_JOURNEY_IMPLEMENTATION_REPORT.md` and the shared/server Phase 17 journey contracts.
 
 This increment remains inside the synthetic-only boundary. Journey records are in-memory and do not represent a production pricing, approval, identity, order, or Pentair system. The existing external validation prerequisites and dependency findings are unchanged. Production remains **DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED**.
+
+
+## Final local review and demo-polish
+
+The final local review from checkpoint `96bf1c93` completed successfully. The only confirmed reviewer-flow issue was the direct `?view=quotes` link resolving to the dashboard instead of the existing Quote Explorer. A shared initial-view normalization contract now maps that alias to `explorer`; the correction is covered by regression tests and direct visual verification. No KPI, synthetic data, control, pricing, approval, order, or readiness calculations changed.
+
+Final local evidence: 88 Vitest tests passed, TypeScript passed, scoped lint passed, production build passed with the existing informational bundle-size warning, and 400 local health/readiness requests passed with 0% errors and 20.53ms p95. The project remains synthetic-only, DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED. Historical external prerequisites and unresolved dependency/security decisions remain BLOCKED / EXTERNAL / RED.

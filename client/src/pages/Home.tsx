@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, shouldResetQuotePage } from "@shared/phase8";
+import { getDashboardShortcutView, getPhase8ReadinessDescription, getPhase8ReadinessLabel, getQuoteExplorerEmptyState, isQuoteRowActivationKey, normalizeInitialView, shouldResetQuotePage } from "@shared/phase8";
 import { getExceptionEmptyState, getExplorerPageAfterSort, getMetricShortcutView, getParetoExplorerFilter, toggleSort } from "@shared/phase9";
 import { getActiveFilterLabels, getDrilldownContextLabel } from "@shared/phase10";
 import type { ConfigureInput } from "@shared/phase11";
@@ -47,7 +47,7 @@ export default function Home() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const nav = useMemo(() => controlTowerNav.filter((item) => item.id !== "controls" || isAdmin), [isAdmin]);
-  const [active, setActive] = useState(() => new URLSearchParams(window.location.search).get("view") ?? "dashboard");
+  const [active, setActive] = useState(() => normalizeInitialView(new URLSearchParams(window.location.search).get("view")));
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ dateFrom: "", dateTo: "", productFamily: "", channel: "", region: "", quoteType: "", quoteStatus: "", configurationStatus: "", risk: "", exceptionType: "", approvalStatus: "", orderStatus: "" });
   const [quotePage, setQuotePage] = useState(1);

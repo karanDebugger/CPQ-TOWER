@@ -18,6 +18,11 @@ export function getDashboardShortcutView(action: "root-causes" | "queue") {
   return action === "root-causes" ? "rootcause" : "exceptions";
 }
 
+export function normalizeInitialView(view: string | null) {
+  if (view === "quotes") return "explorer";
+  return view ?? "dashboard";
+}
+
 export function shouldResetQuotePage(previousQuery: string, nextQuery: string) {
   return previousQuery !== nextQuery;
 }
