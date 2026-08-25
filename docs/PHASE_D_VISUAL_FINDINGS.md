@@ -1,0 +1,5 @@
+# Phase D visual findings
+
+The desktop review across Dashboard, Quote Explorer, Exception Center, Configure, Decision Support, Root Cause/Pareto, Controls, and AI confirms one shared industrial visual language: the navy shell, light canvas, green/amber/red status taxonomy, compact cards, tables, and methodology/status affordances read as modules of one application. Configure remains the strongest workflow surface with its rail, validation badge, live summary, deterministic pricing, and downstream trace.
+
+The mobile review confirms Dashboard, Configure, Business Case, Data & Methodology, and AI remain readable with the persistent compact sidebar and stacked content. It also exposed one remaining responsive defect in Simulated Pilot: its scenario metric grid still allows the second card to extend beyond the narrow viewport. This is a CSS-only fix; data, scenario calculations, and interactions remain unchanged. The wider route review also shows the Root Cause/Pareto chart can appear visually sparse while data is loading or when bars are low; no analytical behavior is changed in this pass.
