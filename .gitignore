@@ -15,7 +15,7 @@ build/
 .env.production.local
 
 # IDE and editor files
-.vscode/
+# .vscode/ is intentionally tracked so VS Code one-click setup works after cloning
 .idea/
 *.swp
 *.swo

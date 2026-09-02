@@ -6,14 +6,47 @@
 
 CPQ Control Tower is a research-led, production-oriented proof of concept for making quote-to-cash leakage, control exceptions, pricing risk, approval friction, and quote traceability visible in one operating surface. It combines executive analytics, quote exploration, exception management, configuration, deterministic decision support, governed controls, AI grounding boundaries, and an enterprise upgrade cockpit.
 
-The project is intentionally designed as an **engineering foundation**, not as a claim about any real company’s internal systems. All business records, KPI values, pricing values, control outcomes, forecasts, scenarios, and AI outputs are synthetic or modelled.
+The project is intentionally designed as an **engineering foundation**, not as a claim about any real company's internal systems. All business records, KPI values, pricing values, control outcomes, forecasts, scenarios, and AI outputs are synthetic or modelled.
+
+---
+
+## Quick start — one command
+
+**Prerequisites:** [Node.js 22+](https://nodejs.org) and [pnpm](https://pnpm.io/installation) (`npm install -g pnpm`)
+
+```bash
+pnpm setup
+```
+
+That's it. Open **http://localhost:3000** in your browser.
+
+The command auto-creates `.env` with safe defaults, installs all dependencies, and starts the dev server with hot-reload. If port 3000 is busy it auto-picks the next free port and prints the URL.
+
+---
+
+## VS Code — zero config needed
+
+Open the project folder in VS Code. Then use any of these to run it:
+
+| Method | Steps |
+| --- | --- |
+| **Terminal** | Open a terminal, type `pnpm setup`, press Enter |
+| **Keyboard** | `Ctrl+Shift+B` — triggers the default build task |
+| **Run panel** | `F5` — select `Start CPQ Control Tower` |
+| **Command Palette** | `Ctrl+Shift+P` → `Tasks: Run Task` → `Start CPQ Control Tower` |
+
+VS Code will also prompt you to install **recommended extensions** (Prettier, Tailwind IntelliSense, GitLens, ErrorLens, and more) and auto-format your code on save.
+
+---
 
 ## Recent changes
 
 | Date | Change |
 | --- | --- |
-| 2026-09-02 | **Fix: AI assistant "Please login (10001)" error** — the AI Assistant view now calls the public `cpq.assistant` tRPC procedure instead of the auth-gated `cpq.assistantSecure`. The assistant works without a login session in demo/PoC mode while returning grounded deterministic fallback answers. |
-| 2026-09-02 | **Local setup: `.env` documentation** — expanded the Local Setup section with a full environment-variable reference table and a minimal `.env` starter so the dev server can be started without any external dependencies. |
+| 2026-09-02 | **One-command setup** — `pnpm setup` handles `.env` creation, dependency install, and dev server start in one step. Full VS Code integration added under `.vscode/` (tasks, launch config, extensions, workspace settings). |
+| 2026-09-02 | **Fix: AI assistant "Please login (10001)" error** — AI Assistant now calls the public `cpq.assistant` endpoint and works without a login session in demo/PoC mode. |
+
+---
 
 ## Project status
 
@@ -41,13 +74,9 @@ The dashboard presents the active synthetic KPI scope separately from the total 
 Quote Explorer provides server-backed filtering, pagination, sorting, empty states, keyboard-accessible quote rows, and quote evidence. The Quote Control Workbench extends the quote detail experience with:
 
 - transparent pricing waterfalls with list price, discount, net price, cost, margin, and price-version context;
-
 - chronological quote trace events from configuration through approval and simulated order handoff;
-
 - governed exception operations such as triage, assignment, action request, resolution, and closure semantics;
-
 - controlled scenario comparisons for discount, margin, risk, approval aging, and order-readiness deltas;
-
 - explicit synthetic/modelled labels and a fail-closed future production-adapter boundary.
 
 ### Exception Center
@@ -64,8 +93,6 @@ Decision Support, Root Cause/Pareto, Business Case, and Simulated Pilot views pr
 
 ### Enterprise Cockpit
 
-The Enterprise Cockpit contains the locally implementable enterprise-upgrade foundations:
-
 | Foundation | Demonstrated behavior | Deliberate boundary |
 | --- | --- | --- |
 | Rule authoring | Admin-only synthetic draft control with `DRAFT` lifecycle | No production activation or durable production persistence |
@@ -78,31 +105,18 @@ The Enterprise Cockpit contains the locally implementable enterprise-upgrade fou
 
 ## Core operating journey
 
-The application can be demonstrated through the following path:
-
 1. Open the Executive Dashboard and explain the difference between the 10,000 synthetic records and the active KPI/pilot scope.
-
 1. Open Quote Explorer and filter or sort the synthetic quote population.
-
 1. Open a quote to inspect evidence, price waterfall, trace timeline, exception state, and scenario comparison.
-
 1. Navigate to Exception Center and perform a protected synthetic triage action when authorized.
-
 1. Open Configure, select a valid product configuration, and review validation and deterministic pricing output.
-
 1. Create a synthetic quote from the valid configuration.
-
 1. Request approval as an Admin-controlled workflow, approve or reject the pending quote, and inspect the actor and audit trace.
-
 1. Hand an approved quote to the simulated order state; no real order is created.
-
 1. Review Decision Support, Root Cause/Pareto, Controls, AI Assistant, Simulated Pilot, Business Case, and Data & Methodology for the analytical and governance context.
-
 1. Open Enterprise Cockpit to review the remaining locally modelled upgrade foundations and their production boundaries.
 
 ## Architecture
-
-The project uses a React and TypeScript frontend with a tRPC/Express server, shared contracts, Drizzle schema support, deterministic synthetic adapters, and Vitest regression coverage.
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
@@ -130,72 +144,48 @@ The project uses a React and TypeScript frontend with a tRPC/Express server, sha
 
 | Path | Purpose |
 | --- | --- |
-| `client/src/pages/Home.tsx` | Main application shell and product surfaces |
+| `client/src/pages/Home.tsx` | Main application shell and all product views |
 | `client/src/components/` | Reusable dashboard, layout, and UI components |
-| `server/routers.ts` | Typed server procedures and authorization boundaries |
+| `server/routers.ts` | Typed tRPC procedures and authorization boundaries |
 | `shared/` | Domain contracts shared between server and client |
 | `drizzle/` | Database schema and migration configuration |
-| `server/*.test.ts` | Deterministic regression and hardening tests |
+| `scripts/setup.js` | One-command setup script (env + install + dev server) |
+| `.vscode/` | VS Code tasks, launch config, extensions, and workspace settings |
 | `docs/` | Readiness gates, capability matrices, phase reports, and runbooks |
-| `scripts/` | Local validation and synthetic load/readiness harnesses |
 
 ## Technology stack
 
-The current application uses React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4, Express 4, tRPC 11, Drizzle ORM, MySQL/TiDB-compatible database tooling, Vitest, Playwright configuration, Recharts, Radix UI primitives, and pnpm. The exact dependency versions are defined in [`package.json`](./package.json) and [`pnpm-lock.yaml`](./pnpm-lock.yaml).
+React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4, Express 4, tRPC 11, Drizzle ORM, MySQL/TiDB-compatible database tooling, Vitest, Playwright, Recharts, Radix UI, and pnpm. Dependency versions are pinned in [`package.json`](./package.json) and [`pnpm-lock.yaml`](./pnpm-lock.yaml).
 
 ## Local setup
 
-### Prerequisites
-
-Install Node.js 22 or a compatible current Node.js runtime, pnpm 10, and a MySQL/TiDB-compatible database if you need to exercise database-backed paths. The local synthetic demo can be reviewed with the repository’s configured environment and development server.
-
-### Install dependencies
+### One command
 
 ```bash
-pnpm install
+pnpm setup
 ```
 
-### Configure environment
+Handles everything: `.env` creation, `pnpm install`, and `pnpm dev`. See [Quick start](#quick-start--one-command) at the top.
 
-Create a `.env` file in the project root. The minimum required for local development is:
+### Environment variables
 
-```env
-JWT_SECRET=dev-local-secret-change-in-production
-NODE_ENV=development
-PORT=3000
-```
-
-Do not commit credentials or `.env` files containing secrets to the repository. For the full list of supported variables see the table below.
+The `.env` is auto-created by `pnpm setup`. Edit it any time and restart the server to pick up changes.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `JWT_SECRET` | Yes | Signs and verifies session cookies |
-| `PORT` | No (default `3000`) | HTTP server port; auto-increments if busy |
-| `DATABASE_URL` | No (demo works without it) | MySQL/TiDB connection string for user persistence |
-| `OAUTH_SERVER_URL` | No (demo works without it) | OAuth provider base URL for login flows |
+| `JWT_SECRET` | **Yes** | Signs and verifies session cookies |
+| `PORT` | No — default `3000` | HTTP port; auto-increments if busy |
+| `DATABASE_URL` | No | MySQL/TiDB connection string — omit for fully synthetic demo mode |
+| `OAUTH_SERVER_URL` | No | OAuth provider base URL |
 | `VITE_APP_ID` | No | App ID for OAuth client matching |
 | `OWNER_OPEN_ID` | No | Seed open ID for the owner user |
-| `BUILT_IN_FORGE_API_URL` | No | Base URL of the Forge LLM gateway |
-| `BUILT_IN_FORGE_API_KEY` | No | Bearer key for the Forge LLM gateway |
-| `CPQ_ENABLE_LLM` | No | Set to `true` to enable live LLM calls (requires the two Forge vars above) |
+| `BUILT_IN_FORGE_API_URL` | No | Forge LLM gateway base URL |
+| `BUILT_IN_FORGE_API_KEY` | No | Forge LLM gateway bearer key |
+| `CPQ_ENABLE_LLM` | No | Set `true` to enable live LLM calls (requires the two Forge vars) |
 
-> Without `DATABASE_URL` the app runs in a fully synthetic, database-free mode. Auth endpoints will report "missing session cookie" in the server log — this is expected and harmless for the demo.
+> Without `DATABASE_URL` the app runs in fully synthetic, database-free mode. The `[Auth] Missing session cookie` log line is expected and harmless — the demo does not require login.
 
-### Start the development server
-
-```bash
-pnpm dev
-```
-
-The server starts with hot-module reload via `tsx watch`. If `PORT` is already occupied the server auto-selects the next available port and logs the chosen address:
-
-```
-Server running on http://localhost:3001/
-```
-
-Open that URL in your browser to access the CPQ Control Tower dashboard.
-
-### Build and start production output locally
+### Build for production
 
 ```bash
 pnpm build
@@ -204,17 +194,13 @@ pnpm start
 
 ### Database workflow
 
-Database schema changes should be reviewed before application. The repository’s configured command is:
-
 ```bash
 pnpm db:push
 ```
 
-For production-like migration work, use an approved isolated database and follow the migration, backup, rollback, and restore runbooks in `docs/`. The current PoC does not claim production migration or restore evidence.
+For production-like migration work, use an approved isolated database and follow the runbooks in `docs/`.
 
 ## Validation commands
-
-The repository includes local checks for types, formatting, tests, end-to-end configuration, concurrency wrappers, load/readiness, database gates, and soak wrappers.
 
 ```bash
 pnpm test
@@ -228,33 +214,23 @@ pnpm run test:phase4:db
 pnpm run test:phase4:soak
 ```
 
-The latest validated local enterprise-upgrade release recorded **108 passing Vitest tests across 19 files**, successful TypeScript validation, scoped lint, production build, desktop and 390px mobile visual review, and a 400-request health/readiness smoke run with 0% errors and approximately 30ms p95. These are local synthetic validation results, not production-scale evidence. See [`docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md`](./docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md).
+The latest validated release recorded **108 passing Vitest tests across 19 files**, successful TypeScript validation, scoped lint, production build, and a 400-request smoke run with 0% errors and ~30ms p95. These are local synthetic results, not production-scale evidence. See [`docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md`](./docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md).
 
 ## Synthetic-only boundary
 
 This repository must remain synthetic-only unless a separate, explicitly approved production-adapter project is created. Do not add Pentair production data, customer data, confidential price books, production credentials, internal system exports, or real order records.
 
-All visible values should be interpreted as one of the following:
-
-- **Synthetic:** generated records or deterministic test fixtures.
-
-- **Modelled:** calculated scenarios, forecasts, pilot outputs, or business-case estimates.
-
-- **Diagnostic:** analytical interpretation that does not establish causality.
-
-- **Non-causal:** an observed or simulated comparison that must not be represented as a proven intervention effect.
-
-- **Deferred:** a production capability intentionally represented as a contract or fail-closed boundary but not activated.
+All visible values are one of: **Synthetic** (generated fixtures), **Modelled** (calculated scenarios), **Diagnostic** (analytical interpretation), **Non-causal** (observed comparison), or **Deferred** (contract not yet activated).
 
 > The project does not assert actual Pentair production behavior, performance, savings, customer outcomes, or system architecture.
 
 ## Production boundary
 
-The current release is **DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED**. The following items remain blocked, externally gated, or require an explicit security/infrastructure decision:
+**DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED.**
 
 | Area | Required before production consideration |
 | --- | --- |
-| Security | Dependency remediation or security-owner risk acceptance, formal threat model, penetration test, and deployment approval |
+| Security | Dependency remediation, formal threat model, penetration test, and deployment approval |
 | Identity | Enterprise SSO, role-session evidence, and segregation-of-duties enforcement |
 | Data | Approved production adapter, classification, network identity, ingestion worker, quarantine/DLQ, replay, and lineage evidence |
 | Database | Isolated migration rehearsal, query-plan evidence, concurrency testing, backup/restore drill, and rollback approval |
@@ -265,46 +241,37 @@ The current release is **DEMO-READY / NO-GO / NOT PRODUCTION CERTIFIED**. The fo
 
 ## Repository hygiene
 
-The repository is configured to exclude dependency directories, build output, local environment files, IDE state, logs, coverage, caches, temporary folders, local databases, generated Manus artifacts, and external validation artifacts where appropriate. Before committing, inspect the staged file list and confirm that no secret, credential, token, or environment file is included.
-
 ```bash
 git status --short
 git diff --cached --name-only
-git ls-files | grep -E '(^|/)(\.env|node_modules|\.manus-logs|dist|coverage|\.cache|tmp)' || true
 ```
+
+Confirm no `.env`, `node_modules`, `dist`, or credential file is staged before committing.
 
 ## Roadmap
 
-The current project has established the synthetic engineering foundation. The next production-grade increments are intentionally separated from the PoC and should be executed only with approved infrastructure and security ownership:
-
 1. Activate a separately governed production adapter with data classification, network controls, identity, rollback, and change management.
-
-1. Replace in-memory or synthetic workflow state with a durable immutable event store, replay model, retention policy, and audit export.
-
+1. Replace in-memory workflow state with a durable immutable event store, replay model, retention policy, and audit export.
 1. Add enterprise SSO, segregation of duties, role-session evidence, and approval delegation controls.
-
 1. Operate ingestion workers, queues, leases, quarantine/DLQ, idempotency, retry, replay, and back-pressure controls.
-
 1. Establish centralized tracing, SLOs, alert ownership, dashboards, and incident runbooks.
-
-1. Complete dependency remediation or documented time-bounded risk acceptance, hosted Gitleaks/Trivy execution, authenticated E2E, isolated database validation, backup/restore rehearsal, and sustained soak testing.
-
-1. Evaluate any production AI or retrieval system with an approved evaluation set, human review, privacy controls, cost limits, and safe escalation.
+1. Complete dependency remediation, hosted Gitleaks/Trivy, authenticated E2E, isolated database validation, backup/restore rehearsal, and sustained soak testing.
+1. Evaluate any production AI system with an approved evaluation set, human review, privacy controls, cost limits, and escalation policy.
 
 ## Documentation map
 
 | Document | Purpose |
 | --- | --- |
 | [`docs/PRODUCTION_READINESS_GATE.md`](./docs/PRODUCTION_READINESS_GATE.md) | Canonical production status and gate decision |
-| [`docs/PHASE_19_WORKBENCH_REPORT.md`](./docs/PHASE_19_WORKBENCH_REPORT.md) | Quote Control Workbench implementation report |
 | [`docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md`](./docs/PHASE_20_ENTERPRISE_UPGRADE_REPORT.md) | Enterprise Cockpit and remaining-upgrade report |
+| [`docs/PHASE_19_WORKBENCH_REPORT.md`](./docs/PHASE_19_WORKBENCH_REPORT.md) | Quote Control Workbench implementation report |
 | [`docs/PHASE_17_CPQ_JOURNEY_IMPLEMENTATION_REPORT.md`](./docs/PHASE_17_CPQ_JOURNEY_IMPLEMENTATION_REPORT.md) | Configure → Quote → Approval → simulated Order journey |
 | [`docs/DEPENDENCY_SECURITY_INVENTORY.md`](./docs/DEPENDENCY_SECURITY_INVENTORY.md) | Dependency findings, severity, remediation, and risk disposition |
 | [`docs/PHASE_4_EXTERNAL_VALIDATION_RUNBOOK.md`](./docs/PHASE_4_EXTERNAL_VALIDATION_RUNBOOK.md) | Environment-enabled validation prerequisites |
 
 ## License
 
-This project is licensed under the MIT License as declared in [`package.json`](./package.json).
+MIT — see [`package.json`](./package.json).
 
 ## Maintainer note
 
