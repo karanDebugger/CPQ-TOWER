@@ -68,7 +68,7 @@ export default function Home() {
   const selectedTimeline = trpc.cpq.quoteTimeline.useQuery({ quoteId: selectedId ?? "Q-000000" }, { enabled: Boolean(selectedId) });
   const selectedScenario = trpc.cpq.scenarioComparison.useQuery({ quoteId: selectedId ?? undefined }, { enabled: Boolean(selectedId) });
   const enterpriseWorkbench = trpc.cpq.enterpriseWorkbench.useQuery();
-  const assistant = trpc.cpq.assistantSecure.useMutation();
+  const assistant = trpc.cpq.assistant.useMutation();
   const utils = trpc.useUtils();
   const [configureNotice, setConfigureNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [exceptionNotice, setExceptionNotice] = useState<string | null>(null);
