@@ -8,6 +8,13 @@ CPQ Control Tower is a research-led, production-oriented proof of concept for ma
 
 The project is intentionally designed as an **engineering foundation**, not as a claim about any real company’s internal systems. All business records, KPI values, pricing values, control outcomes, forecasts, scenarios, and AI outputs are synthetic or modelled.
 
+## Recent changes
+
+| Date | Change |
+| --- | --- |
+| 2026-09-02 | **Fix: AI assistant "Please login (10001)" error** — the AI Assistant view now calls the public `cpq.assistant` tRPC procedure instead of the auth-gated `cpq.assistantSecure`. The assistant works without a login session in demo/PoC mode while returning grounded deterministic fallback answers. |
+| 2026-09-02 | **Local setup: `.env` documentation** — expanded the Local Setup section with a full environment-variable reference table and a minimal `.env` starter so the dev server can be started without any external dependencies. |
+
 ## Project status
 
 The current release is **demo-ready within the synthetic PoC boundary**. It is not production-ready and is not production-certified. No Pentair production system, customer record, internal price book, production order system, or real operational dataset is connected to this repository. The canonical status record is maintained in [`docs/PRODUCTION_READINESS_GATE.md`](./docs/PRODUCTION_READINESS_GATE.md).
@@ -19,7 +26,7 @@ The current release is **demo-ready within the synthetic PoC boundary**. It is n
 | Core CPQ journey | Configure → Price → Quote → Approval → Simulated Order handoff |
 | Analytics | Dashboard, KPI lineage, Pareto/root-cause, scenario and business-case views |
 | Governance | Protected controls, exception workflow, approval semantics, audit labels |
-| AI | Grounded deterministic fallback and explicit non-production evaluation boundary |
+| AI | Grounded deterministic fallback; public `cpq.assistant` endpoint requires no login; `cpq.assistantSecure` available for authenticated role-scoped access |
 | Production certification | **Not claimed** |
 | External validation | Authenticated E2E, isolated database, hosted scans, security disposition, and sustained soak remain blocked or externally gated |
 
@@ -150,7 +157,29 @@ pnpm install
 
 ### Configure environment
 
-Do not commit credentials or `.env` files containing secrets. The application expects runtime configuration to be provided through the environment. The server template uses variables such as `DATABASE_URL`, `JWT_SECRET`, OAuth settings, and built-in service configuration. Refer to the project environment contract and deployment environment rather than hardcoding values in source.
+Create a `.env` file in the project root. The minimum required for local development is:
+
+```env
+JWT_SECRET=dev-local-secret-change-in-production
+NODE_ENV=development
+PORT=3000
+```
+
+Do not commit credentials or `.env` files containing secrets to the repository. For the full list of supported variables see the table below.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `JWT_SECRET` | Yes | Signs and verifies session cookies |
+| `PORT` | No (default `3000`) | HTTP server port; auto-increments if busy |
+| `DATABASE_URL` | No (demo works without it) | MySQL/TiDB connection string for user persistence |
+| `OAUTH_SERVER_URL` | No (demo works without it) | OAuth provider base URL for login flows |
+| `VITE_APP_ID` | No | App ID for OAuth client matching |
+| `OWNER_OPEN_ID` | No | Seed open ID for the owner user |
+| `BUILT_IN_FORGE_API_URL` | No | Base URL of the Forge LLM gateway |
+| `BUILT_IN_FORGE_API_KEY` | No | Bearer key for the Forge LLM gateway |
+| `CPQ_ENABLE_LLM` | No | Set to `true` to enable live LLM calls (requires the two Forge vars above) |
+
+> Without `DATABASE_URL` the app runs in a fully synthetic, database-free mode. Auth endpoints will report "missing session cookie" in the server log — this is expected and harmless for the demo.
 
 ### Start the development server
 
@@ -158,7 +187,13 @@ Do not commit credentials or `.env` files containing secrets. The application ex
 pnpm dev
 ```
 
-The application is served through the configured local server. Do not hardcode a deployment port; use the runtime-provided port configuration.
+The server starts with hot-module reload via `tsx watch`. If `PORT` is already occupied the server auto-selects the next available port and logs the chosen address:
+
+```
+Server running on http://localhost:3001/
+```
+
+Open that URL in your browser to access the CPQ Control Tower dashboard.
 
 ### Build and start production output locally
 
